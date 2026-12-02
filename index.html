@@ -1,0 +1,3386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С днём рождения!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000000;
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            transition: background-color 1.5s ease-in-out;
+            user-select: none;
+        }
+
+        #stage {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 50% 42%, rgba(255, 252, 245, 0.96) 0%, rgba(252, 237, 213, 0.92) 48%, rgba(242, 214, 194, 0.96) 100%);
+        }
+
+        /* ================= ЖИВОЙ ФОН СТАРТОВОЙ СЦЕНЫ ================= */
+        .stage-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .stage-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(196, 152, 74, 0.16) 1.2px, transparent 1.2px);
+            background-size: 28px 28px;
+            mask-image: radial-gradient(circle at 50% 46%, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.9) 100%);
+            -webkit-mask-image: radial-gradient(circle at 50% 46%, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.9) 100%);
+        }
+
+        .bokeh {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(36px);
+            opacity: 0.55;
+            animation: floatBokeh 14s ease-in-out infinite alternate;
+        }
+
+        .bokeh-1 {
+            width: 340px;
+            height: 340px;
+            top: -80px;
+            left: -60px;
+            background: radial-gradient(circle, #ffe1aa 0%, transparent 72%);
+            animation-duration: 16s;
+        }
+
+        .bokeh-2 {
+            width: 380px;
+            height: 380px;
+            bottom: -110px;
+            right: -70px;
+            background: radial-gradient(circle, #f7c5bb 0%, transparent 72%);
+            animation-duration: 19s;
+            animation-delay: -4s;
+        }
+
+        .bokeh-3 {
+            width: 260px;
+            height: 260px;
+            top: 12%;
+            right: 8%;
+            background: radial-gradient(circle, #ffebb8 0%, transparent 72%);
+            animation-duration: 15s;
+            animation-delay: -7s;
+        }
+
+        .bokeh-4 {
+            width: 280px;
+            height: 280px;
+            bottom: 8%;
+            left: 10%;
+            background: radial-gradient(circle, #fbd4be 0%, transparent 72%);
+            animation-duration: 17s;
+            animation-delay: -2s;
+        }
+
+        @keyframes floatBokeh {
+            0%   { transform: translate(0, 0) scale(1); }
+            50%  { transform: translate(24px, -18px) scale(1.06); }
+            100% { transform: translate(-18px, 22px) scale(0.96); }
+        }
+
+        .bg-sparkle {
+            position: absolute;
+            color: #d7a64c;
+            opacity: 0;
+            animation: twinkleSparkle 4.8s ease-in-out infinite;
+        }
+
+        @keyframes twinkleSparkle {
+            0%, 100% { opacity: 0.15; transform: scale(0.85) rotate(0deg); }
+            50%      { opacity: 0.65; transform: scale(1.15) rotate(12deg); }
+        }
+
+        /* Сцена выезда и центровки */
+        .slide-container {
+            position: absolute;
+            top: 46%;
+            left: 50%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 44px;
+            transform: translate(calc(-50% - 100vw), -50%);
+            transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.5s ease;
+            z-index: 50;
+        }
+
+        .slide-container.visible {
+            transform: translate(-50%, -50%);
+        }
+
+        /* Затемнение внутри того же контекста наложения, но ниже конверта */
+        #dim-overlay {
+            position: fixed;
+            top: -100vh;
+            left: -100vw;
+            width: 300vw;
+            height: 300vh;
+            background-color: rgba(0, 0, 0, 0.68);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 20;
+            transition: opacity 1.2s ease-in-out;
+        }
+
+        /* Карточки фото */
+        .photo-slot {
+            position: relative;
+            height: 450px;
+            width: 440px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 18px 42px rgba(96, 67, 25, 0.16);
+            flex-shrink: 0;
+            background: #faf3dc;
+            border: 2px solid #e6d39c;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+            position: relative;
+            z-index: 2;
+        }
+
+        .photo-fallback {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: #7c6844;
+            text-align: center;
+            padding: 20px;
+            z-index: 1;
+        }
+
+        .photo-fallback span {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .photo-fallback small {
+            font-size: 13px;
+            opacity: 0.75;
+        }
+
+        /* Обёртка конверта + "жмякай!" — строго ВЫШЕ затемнения */
+        .envelope-wrapper {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 450px;
+            width: 330px;
+            flex-shrink: 0;
+            z-index: 60;
+            transition: width 0.7s ease, height 0.7s ease;
+        }
+
+        .slide-container.focused .envelope-wrapper {
+            width: 380px;
+            height: 518px;
+        }
+
+        /* Контейнер векторного конверта */
+        .envelope-box {
+            position: relative;
+            width: 330px;
+            height: 220px;
+            cursor: default;
+            transform-origin: bottom center;
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease, opacity 0.6s ease;
+            filter: drop-shadow(0 14px 28px rgba(84, 58, 18, 0.22));
+        }
+
+        .slide-container.focused .envelope-box {
+            cursor: pointer;
+            transform: rotate(-6.5deg) scale(1.08);
+            filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.55));
+        }
+
+        .slide-container.focused .envelope-box:hover {
+            transform: rotate(-5deg) scale(1.11);
+        }
+
+        .slide-container.focused .envelope-box.crack-1 {
+            filter: drop-shadow(0 0 18px rgba(255, 200, 70, 0.38)) drop-shadow(0 24px 44px rgba(0, 0, 0, 0.58));
+        }
+
+        .slide-container.focused .envelope-box.crack-2 {
+            filter: drop-shadow(0 0 34px rgba(255, 210, 90, 0.7)) drop-shadow(0 24px 44px rgba(0, 0, 0, 0.62));
+        }
+
+        .envelope-box.shake-1 {
+            animation: envShakeLight 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+        }
+
+        .envelope-box.shake-2 {
+            animation: envShakeStrong 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+        }
+
+        @keyframes envShakeLight {
+            0%, 100% { transform: rotate(-6.5deg) scale(1.08); }
+            20% { transform: translate(-5px, 2px) rotate(-9deg) scale(1.1); }
+            45% { transform: translate(5px, -2px) rotate(-4deg) scale(1.1); }
+            70% { transform: translate(-3px, 1px) rotate(-7.8deg) scale(1.09); }
+        }
+
+        @keyframes envShakeStrong {
+            0%, 100% { transform: rotate(-6.5deg) scale(1.08); }
+            15% { transform: translate(-9px, 3px) rotate(-11deg) scale(1.12); }
+            35% { transform: translate(9px, -3px) rotate(-2.5deg) scale(1.13); }
+            55% { transform: translate(-7px, 2px) rotate(-9.5deg) scale(1.11); }
+            75% { transform: translate(5px, -1px) rotate(-4.5deg) scale(1.1); }
+        }
+
+        .envelope-box.opening {
+            cursor: default;
+            transform: rotate(0deg) scale(1.16) translateY(35px) !important;
+            filter: drop-shadow(0 28px 52px rgba(0, 0, 0, 0.6)) !important;
+        }
+
+        .envelope-box.behind-wish {
+            opacity: 0.16;
+        }
+
+        .envelope-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            display: block;
+        }
+
+        #top-flap-group {
+            transform-box: fill-box;
+            transform-origin: 50% 0%;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .envelope-box.opening #top-flap-group {
+            transform: scaleY(-1);
+        }
+
+        #wax-seal-group {
+            transform-box: fill-box;
+            transform-origin: center;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        .seal-crack {
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .envelope-box.crack-1 #seal-crack-1,
+        .envelope-box.crack-2 #seal-crack-1,
+        .envelope-box.crack-2 #seal-crack-2 {
+            opacity: 1;
+        }
+
+        .envelope-box.opening #wax-seal-group {
+            opacity: 0;
+            transform: scale(1.45);
+            pointer-events: none;
+        }
+
+        /* Прыгающая подсказка */
+        .prompt-text {
+            position: absolute;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 34px;
+            font-weight: bold;
+            color: #fff3c4;
+            text-shadow:
+                0 0 20px #ffcc00,
+                2px 2px 0 #141414,
+                -2px -2px 0 #141414,
+                2px -2px 0 #141414,
+                -2px 2px 0 #141414;
+            animation: hop 0.6s infinite alternate ease-in-out;
+            display: none;
+            white-space: nowrap;
+            z-index: 70;
+            pointer-events: none;
+            text-align: center;
+        }
+
+        .prompt-text.hint-mode {
+            top: 8px;
+            font-size: 24px;
+            white-space: normal;
+            width: 340px;
+            line-height: 1.2;
+            animation-duration: 0.42s;
+        }
+
+        @keyframes hop {
+            0% { transform: translate(-50%, 0); }
+            100% { transform: translate(-50%, -10px); }
+        }
+
+        /* Текст снизу */
+        #text-container {
+            position: absolute;
+            bottom: 58px;
+            width: 100%;
+            padding: 0 20px;
+            text-align: center;
+            color: #3a291a;
+            font-family: 'Cormorant Garamond', 'Georgia', serif;
+            font-weight: 600;
+            font-size: 29px;
+            line-height: 1.48;
+            letter-spacing: 0.2px;
+            z-index: 15;
+            transition: opacity 0.5s ease;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+        }
+
+        /* ================= ЭТАП 2 ИНТРИГИ: КАРТОЧКА СО СВЕЧКАМИ 1 и 4 ================= */
+        #wish-layer {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 190;
+            pointer-events: none;
+            opacity: 0;
+            transform: scale(0.86) translateY(34px);
+            transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            padding: 20px;
+        }
+
+        #wish-layer.visible {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+        }
+
+        #wish-layer.done {
+            opacity: 0;
+            transform: scale(1.06) translateY(-16px);
+            pointer-events: none;
+        }
+
+        /* Уютная тёмная карточка с золотой двойной рамкой */
+        .wish-card {
+            position: relative;
+            max-width: 470px;
+            width: 100%;
+            background: radial-gradient(circle at 50% 45%, #302117 0%, #1d140e 100%);
+            border: 1.5px solid #d7bb7e;
+            border-radius: 22px;
+            padding: 18px;
+            box-shadow:
+                0 32px 85px rgba(0, 0, 0, 0.75),
+                0 0 55px rgba(255, 198, 88, 0.16),
+                inset 0 1px 2px rgba(255, 240, 200, 0.24);
+        }
+
+        .wish-inner-border {
+            position: relative;
+            border: 1.5px solid rgba(215, 187, 126, 0.45);
+            border-radius: 15px;
+            padding: 26px 24px 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle at 50% 52%, rgba(255, 210, 110, 0.06) 0%, transparent 72%);
+        }
+
+        .wish-inner-border::before {
+            content: '';
+            position: absolute;
+            inset: 5px;
+            border: 1px solid rgba(215, 187, 126, 0.2);
+            border-radius: 10px;
+            pointer-events: none;
+        }
+
+        .wish-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 38px;
+            font-weight: 700;
+            color: #fff3d1;
+            text-shadow: 0 0 24px rgba(255, 206, 94, 0.48), 0 3px 8px rgba(0, 0, 0, 0.45);
+            margin-bottom: 6px;
+        }
+
+        .wish-subtitle {
+            font-family: 'Caveat', Georgia, cursive;
+            font-size: 24px;
+            color: #f3dbb0;
+            margin-bottom: 16px;
+            min-height: 32px;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        .cake-stage {
+            position: relative;
+            width: 300px;
+            height: 238px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .cake-ambient-glow {
+            position: absolute;
+            top: -26px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 340px;
+            height: 230px;
+            background: radial-gradient(circle, rgba(255, 204, 92, 0.32) 0%, rgba(255, 162, 66, 0.1) 42%, transparent 68%);
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .candles-row {
+            position: absolute;
+            bottom: 103px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            z-index: 5;
+        }
+
+        .candle-hit {
+            position: relative;
+            height: 122px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            transition: transform 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .candle-hit.candle-1 {
+            width: 40px;
+        }
+
+        .candle-hit.candle-4 {
+            width: 49px;
+        }
+
+        .candle-hit:not(.blown):hover {
+            transform: translateY(-3px) scale(1.06);
+        }
+
+        .candle-hit.blown {
+            cursor: default;
+        }
+
+        .candle-number-svg {
+            width: 100%;
+            height: 84px;
+            display: block;
+            overflow: visible;
+            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.32));
+        }
+
+        /* Живое мерцающее пламя точно над фитилем */
+        .candle-flame-wrap {
+            position: absolute;
+            bottom: 72px;
+            left: var(--flame-x, 50%);
+            transform: translateX(-50%);
+            width: 24px;
+            height: 36px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            transition: opacity 0.22s ease, transform 0.25s ease;
+            pointer-events: none;
+        }
+
+        .candle-hit.blown .candle-flame-wrap {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.2) translateY(8px);
+        }
+
+        .flame-halo {
+            position: absolute;
+            bottom: 0;
+            width: 40px;
+            height: 48px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 210, 92, 0.78) 0%, rgba(255, 152, 48, 0.25) 55%, transparent 75%);
+            filter: blur(4px);
+            animation: haloPulse 1.4s ease-in-out infinite alternate;
+        }
+
+        .flame-body {
+            position: relative;
+            width: 16px;
+            height: 28px;
+            background: radial-gradient(ellipse at 50% 72%, #fffef4 0%, #ffe066 36%, #ff8b24 78%, rgba(255, 92, 24, 0.85) 100%);
+            border-radius: 50% 50% 45% 45% / 70% 70% 30% 30%;
+            box-shadow: 0 0 14px rgba(255, 196, 68, 0.92);
+            transform-origin: 50% 90%;
+            animation: flameFlicker 0.85s ease-in-out infinite alternate;
+        }
+
+        .candle-hit:nth-child(2) .flame-body {
+            animation-duration: 0.72s;
+            animation-delay: -0.3s;
+        }
+
+        @keyframes flameFlicker {
+            0%   { transform: scaleX(1) scaleY(1) rotate(-2deg); }
+            35%  { transform: scaleX(0.92) scaleY(1.07) rotate(2.5deg); }
+            70%  { transform: scaleX(1.04) scaleY(0.95) rotate(-1.5deg); }
+            100% { transform: scaleX(0.95) scaleY(1.04) rotate(1.5deg); }
+        }
+
+        @keyframes haloPulse {
+            0%   { transform: scale(0.92); opacity: 0.75; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        /* Вьющийся дымок после задувания */
+        .candle-smoke {
+            position: absolute;
+            bottom: 74px;
+            left: var(--flame-x, 50%);
+            width: 28px;
+            height: 54px;
+            transform: translateX(-50%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .candle-hit.blown .candle-smoke {
+            animation: smokeRise 1.6s ease-out forwards;
+        }
+
+        @keyframes smokeRise {
+            0%   { opacity: 0; transform: translate(-50%, 14px) scale(0.6); }
+            20%  { opacity: 0.85; }
+            100% { opacity: 0; transform: translate(-42%, -38px) scale(1.35); }
+        }
+
+        .cake-svg {
+            width: 270px;
+            height: 145px;
+            filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.55));
+            z-index: 2;
+        }
+
+        .wish-counter {
+            margin-top: 14px;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: italic;
+            font-size: 16.5px;
+            color: rgba(247, 232, 198, 0.82);
+            letter-spacing: 0.4px;
+            transition: opacity 0.4s ease;
+        }
+
+        /* ================= МОДАЛЬНЫЙ СЛОЙ ПИСЬМА ================= */
+        #letter-layer {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            padding: 20px;
+            perspective: 1200px;
+        }
+
+        #letter-layer.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #magic-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 250;
+        }
+
+        .letter-scene {
+            position: relative;
+            width: 100%;
+            max-width: 560px;
+            z-index: 5;
+            transform: translateY(72px) scale(0.84) rotateX(18deg) rotate(-3deg);
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-style: preserve-3d;
+        }
+
+        #letter-layer.visible .letter-scene {
+            transform: translateY(0) scale(1) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotate(0deg);
+        }
+
+        #letter-layer.visible .letter-scene.tilting {
+            transition: transform 0.14s ease-out;
+        }
+
+        .letter-backing {
+            position: absolute;
+            inset: 4px -6px -6px 6px;
+            background: linear-gradient(145deg, #dec593 0%, #c6a46a 100%);
+            border: 1.5px solid #b48f52;
+            border-radius: 20px;
+            transform: rotate(-2.4deg);
+            box-shadow: 0 24px 55px rgba(0, 0, 0, 0.45);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .washi-tape {
+            position: absolute;
+            top: -13px;
+            left: 34px;
+            width: 118px;
+            height: 30px;
+            background:
+                repeating-linear-gradient(
+                    -45deg,
+                    rgba(255, 255, 255, 0.22) 0px,
+                    rgba(255, 255, 255, 0.22) 6px,
+                    transparent 6px,
+                    transparent 12px
+                ),
+                linear-gradient(90deg, rgba(226, 179, 98, 0.72), rgba(240, 204, 134, 0.78));
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+            transform: rotate(-14deg);
+            clip-path: polygon(
+                3% 0%, 97% 0%, 100% 18%, 96% 36%, 100% 54%, 97% 76%, 100% 100%,
+                2% 100%, 0% 80%, 3% 60%, 0% 40%, 3% 20%
+            );
+            pointer-events: none;
+            z-index: 8;
+        }
+
+        .letter-paper {
+            position: relative;
+            z-index: 3;
+            width: 100%;
+            max-height: calc(100vh - 96px);
+            overflow-y: auto;
+            background: linear-gradient(165deg, #fffef9 0%, #fcf4df 55%, #f5e6c4 100%);
+            border: 1.5px solid #d7bb7e;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow:
+                0 30px 75px rgba(0, 0, 0, 0.55),
+                0 8px 22px rgba(0, 0, 0, 0.22),
+                inset 0 2px 3px rgba(255, 255, 255, 0.95),
+                inset 0 -3px 10px rgba(181, 142, 65, 0.14),
+                inset 0 0 55px rgba(212, 175, 55, 0.11);
+            color: #2e261d;
+            user-select: text;
+        }
+
+        .letter-paper::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 17px;
+            opacity: 0.045;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .foil-sheen {
+            position: absolute;
+            inset: 0;
+            border-radius: 17px;
+            background: radial-gradient(
+                circle 260px at var(--mx, 50%) var(--my, 35%),
+                rgba(255, 248, 210, 0.42) 0%,
+                rgba(235, 198, 108, 0.12) 40%,
+                transparent 75%
+            );
+            pointer-events: none;
+            mix-blend-mode: soft-light;
+            z-index: 4;
+        }
+
+        .letter-inner-border {
+            position: relative;
+            border: 1.5px solid rgba(191, 152, 75, 0.5);
+            border-radius: 12px;
+            padding: 24px 28px 22px;
+            background: rgba(255, 253, 247, 0.48);
+            box-shadow: inset 0 0 24px rgba(212, 175, 55, 0.06);
+        }
+
+        .letter-inner-border::before {
+            content: '';
+            position: absolute;
+            inset: 5px;
+            border: 1px solid rgba(191, 152, 75, 0.25);
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        .postage-stamp-wrap {
+            position: absolute;
+            top: 16px;
+            right: 18px;
+            width: 82px;
+            height: 82px;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .postage-stamp {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 58px;
+            height: 68px;
+            background: #fffdf6;
+            padding: 4px;
+            border-radius: 3px;
+            box-shadow: 0 3px 8px rgba(80, 56, 20, 0.16);
+            transform: rotate(5deg);
+            background-image: radial-gradient(circle at 0 4px, transparent 2px, #fffdf6 2.2px);
+            border: 1px dashed #d6bc84;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .postage-stamp-art {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(155deg, #fbe8e4 0%, #f5d3c8 100%);
+            border: 1px solid #d99f94;
+            border-radius: 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            color: #9e382e;
+        }
+
+        .postage-stamp-art span {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+        }
+
+        .postmark {
+            position: absolute;
+            bottom: 2px;
+            left: -6px;
+            width: 58px;
+            height: 58px;
+            transform: rotate(-16deg);
+            opacity: 0.62;
+        }
+
+        .letter-date {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 16px;
+            color: #8c734b;
+            margin-bottom: 6px;
+            padding-right: 92px;
+            outline: none;
+        }
+
+        .letter-greeting {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 29px;
+            font-weight: 700;
+            line-height: 1.15;
+            color: #3a2714;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            padding-right: 92px;
+            border-bottom: 1px solid rgba(196, 162, 89, 0.3);
+            outline: none;
+        }
+
+        .letter-body {
+            font-family: 'Lora', 'Georgia', serif;
+            font-size: 17.5px;
+            font-weight: 500;
+            line-height: 1.65;
+            letter-spacing: 0.1px;
+            color: #35291d;
+            white-space: pre-line;
+            margin-bottom: 14px;
+            outline: none;
+        }
+
+        .letter-sign-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .paw-prints {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 12px;
+            transition: transform 0.25s ease, background 0.25s ease;
+            user-select: none;
+        }
+
+        .paw-prints:hover {
+            transform: scale(1.1) rotate(-4deg);
+            background: rgba(191, 152, 75, 0.12);
+        }
+
+        .paw-prints svg {
+            opacity: 0.42;
+            transition: opacity 0.25s ease;
+        }
+
+        .paw-prints:hover svg {
+            opacity: 0.78;
+        }
+
+        .sign-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        .letter-sign {
+            font-family: 'Caveat', Georgia, cursive;
+            font-size: 22px;
+            font-weight: 600;
+            color: #5b3f24;
+            text-align: right;
+            outline: none;
+        }
+
+        .mini-wax-seal {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 3px 5px rgba(85, 16, 12, 0.28));
+            user-select: none;
+        }
+
+        .mini-wax-seal:hover {
+            transform: scale(1.14) rotate(8deg);
+        }
+
+        .mini-wax-seal:active {
+            transform: scale(0.94);
+        }
+
+        .secret-whisper {
+            position: absolute;
+            bottom: 148px;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px) scale(0.92);
+            background: #3a2818;
+            color: #fff3d1;
+            font-family: 'Caveat', Georgia, cursive;
+            font-size: 19px;
+            padding: 7px 16px;
+            border-radius: 999px;
+            border: 1px solid #d4af37;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease, transform 0.28s ease;
+            z-index: 20;
+        }
+
+        .secret-whisper.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0) scale(1);
+        }
+
+        .tear-divider {
+            position: relative;
+            border-top: 1.5px dashed rgba(181, 142, 65, 0.45);
+            margin: 6px 0 14px;
+        }
+
+        .tear-scissors {
+            position: absolute;
+            top: -11px;
+            left: -4px;
+            font-size: 14px;
+            color: #a98b52;
+            background: #fcf4df;
+            padding: 0 4px;
+            user-select: none;
+        }
+
+        .coupon-card {
+            position: relative;
+            min-height: 290px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #fff9ea 0%, #f9e8be 100%);
+            border: 1.5px dashed #cfa85a;
+            box-shadow: inset 0 0 18px rgba(212, 175, 55, 0.14);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px;
+        }
+
+        .coupon-reward {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            min-width: 0;
+            text-align: center;
+        }
+
+        .coupon-eyebrow {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+            color: #9e7936;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .coupon-photo-wrap {
+            position: relative;
+            width: 280px;
+            max-width: 100%;
+            height: 210px;
+            margin: 0 auto 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #d4af37;
+            background: #231a12;
+            box-shadow: 0 8px 20px rgba(96, 67, 25, 0.2);
+        }
+
+        .coupon-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            position: relative;
+            z-index: 2;
+        }
+
+        .coupon-photo-fallback {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: #f3dbb0;
+            font-size: 13px;
+            text-align: center;
+            padding: 10px;
+            z-index: 1;
+        }
+
+        .coupon-text {
+            font-family: 'Caveat', Georgia, cursive;
+            font-size: 20.5px;
+            line-height: 1.15;
+            font-weight: 700;
+            color: #6b2920;
+            outline: none;
+        }
+
+        .coupon-stamp {
+            position: relative;
+            z-index: 3;
+            flex-shrink: 0;
+            transform: rotate(-8deg) scale(1.5);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+            color: #b83228;
+            border: 1.8px solid #b83228;
+            padding: 4px 8px;
+            border-radius: 5px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            background: rgba(255, 250, 240, 0.88);
+            box-shadow: 0 2px 6px rgba(184, 50, 40, 0.12);
+            white-space: nowrap;
+        }
+
+        .coupon-card.revealed .coupon-stamp {
+            opacity: 0.94;
+            transform: rotate(-8deg) scale(1);
+        }
+
+        #scratch-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            cursor: crosshair;
+            touch-action: none;
+            transition: opacity 0.55s ease;
+            user-select: none;
+        }
+
+        #scratch-canvas.done {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        [contenteditable="true"]:focus {
+            background: rgba(212, 175, 55, 0.14);
+            border-radius: 6px;
+        }
+
+        .letter-controls {
+            position: relative;
+            z-index: 6;
+            margin-top: 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            opacity: 0.88;
+            transition: opacity 0.2s;
+        }
+
+        .letter-controls:hover {
+            opacity: 1;
+        }
+
+        .btn-close-letter {
+            background: rgba(255, 248, 231, 0.16);
+            color: #f7ebd2;
+            border: 1px solid rgba(247, 235, 210, 0.35);
+            padding: 8px 18px;
+            border-radius: 999px;
+            font-family: 'Georgia', serif;
+            font-size: 14px;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .btn-close-letter:hover {
+            background: rgba(255, 248, 231, 0.28);
+            transform: translateY(-1px);
+        }
+
+        .edit-hint {
+            font-size: 12.5px;
+            color: rgba(247, 235, 210, 0.68);
+            font-style: italic;
+        }
+
+        @media (max-width: 1360px) {
+            .slide-container {
+                gap: 24px;
+            }
+            .photo-slot {
+                width: 310px;
+                height: 360px;
+            }
+            .envelope-wrapper {
+                width: 290px;
+                height: 360px;
+            }
+            .envelope-box {
+                width: 290px;
+                height: 193px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .letter-paper {
+                padding: 14px;
+                border-radius: 15px;
+            }
+            .letter-inner-border {
+                padding: 20px 18px 18px;
+                border-radius: 10px;
+            }
+            .postage-stamp-wrap {
+                transform: scale(0.82);
+                transform-origin: top right;
+                top: 12px;
+                right: 12px;
+            }
+            .letter-date,
+            .letter-greeting {
+                padding-right: 76px;
+            }
+            .letter-greeting {
+                font-size: 24px;
+            }
+            .letter-body {
+                font-size: 15.5px;
+                line-height: 1.6;
+            }
+            .coupon-card {
+                flex-direction: column;
+                min-height: 245px;
+                gap: 8px;
+                padding: 12px 14px;
+            }
+            .coupon-photo-wrap {
+                width: 220px;
+                height: 165px;
+            }
+            .coupon-text {
+                font-size: 19px;
+            }
+            .wish-card {
+                padding: 12px;
+                border-radius: 18px;
+            }
+            .wish-inner-border {
+                padding: 20px 14px 18px;
+                border-radius: 12px;
+            }
+            .wish-title {
+                font-size: 31px;
+            }
+            .wish-subtitle {
+                font-size: 20px;
+            }
+        }
+
+        /* ================= ПРОДОЛЖЕНИЕ: КНОПКА ПЕРЕХОДА, СЦЕНА 3 И СЦЕНА 4 ================= */
+        .letter-controls {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-next-story {
+            background: linear-gradient(135deg, rgba(255, 224, 146, 0.28) 0%, rgba(215, 169, 78, 0.34) 100%);
+            color: #fff4d2;
+            border: 1.5px solid rgba(255, 220, 130, 0.68);
+            padding: 9px 20px;
+            border-radius: 999px;
+            font-family: 'Georgia', serif;
+            font-size: 14.5px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25), 0 0 18px rgba(255, 206, 94, 0.16);
+            transition: background 0.25s, transform 0.25s, box-shadow 0.35s;
+        }
+
+        .btn-next-story:hover {
+            background: linear-gradient(135deg, rgba(255, 224, 146, 0.42) 0%, rgba(215, 169, 78, 0.5) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3), 0 0 26px rgba(255, 206, 94, 0.36);
+        }
+
+        .btn-next-story.highlighted {
+            background: linear-gradient(135deg, #f3cd74 0%, #dfb051 100%);
+            color: #2f1f11;
+            font-weight: bold;
+            border-color: #fff0c2;
+            animation: nextPulse 1.8s ease-in-out infinite;
+        }
+
+        @keyframes nextPulse {
+            0%, 100% { box-shadow: 0 0 14px rgba(255, 214, 108, 0.45); transform: scale(1); }
+            50%      { box-shadow: 0 0 28px rgba(255, 214, 108, 0.85); transform: scale(1.04); }
+        }
+
+        /* Памятное сердечко на конверте после завершения ночника */
+        .keepsake-badge {
+            position: absolute;
+            bottom: 42px;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: rgba(34, 22, 14, 0.86);
+            color: #fff1cb;
+            border: 1px solid rgba(235, 198, 114, 0.65);
+            padding: 8px 18px;
+            border-radius: 999px;
+            font-family: 'Caveat', Georgia, cursive;
+            font-size: 22px;
+            white-space: nowrap;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 24px rgba(255, 208, 102, 0.25);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 75;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .keepsake-badge.visible {
+            display: flex;
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .keepsake-heart {
+            color: #ff8e84;
+            display: inline-block;
+            animation: keepsakeBeat 1.6s ease-in-out infinite;
+        }
+
+        @keyframes keepsakeBeat {
+            0%, 100% { transform: scale(1); }
+            50%      { transform: scale(1.22); }
+        }
+
+        /* ================= СЦЕНА 3: СЕКРЕТ ОТ БУЛОЧКИ ================= */
+        #bulochka-layer {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 210;
+            pointer-events: none;
+            opacity: 0;
+            transform: scale(0.88) translateY(28px);
+            transition: opacity 0.65s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            padding: 20px;
+        }
+
+        #bulochka-layer.visible {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+        }
+
+        #bulochka-layer.done {
+            opacity: 0;
+            transform: scale(1.04) translateY(-14px);
+            pointer-events: none;
+        }
+
+        .bulochka-card {
+            position: relative;
+            max-width: 520px;
+            width: 100%;
+            max-height: calc(100vh - 36px);
+            overflow-y: auto;
+            background: radial-gradient(circle at 50% 35%, #342318 0%, #1d140e 100%);
+            border: 1.5px solid #d7bb7e;
+            border-radius: 22px;
+            padding: 18px;
+            box-shadow:
+                0 32px 85px rgba(0, 0, 0, 0.78),
+                0 0 60px rgba(255, 198, 94, 0.16),
+                inset 0 1px 2px rgba(255, 240, 200, 0.24);
+        }
+
+        .bulochka-inner {
+            position: relative;
+            border: 1.5px solid rgba(215, 187, 126, 0.45);
+            border-radius: 15px;
+            padding: 24px 24px 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle at 50% 42%, rgba(255, 210, 110, 0.06) 0%, transparent 72%);
+        }
+
+        .bulochka-inner::before {
+            content: '';
+            position: absolute;
+            inset: 5px;
+            border: 1px solid rgba(215, 187, 126, 0.2);
+            border-radius: 10px;
+            pointer-events: none;
+        }
+
+        .bulochka-eyebrow {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: italic;
+            font-size: 16px;
+            color: rgba(247, 224, 174, 0.78);
+            margin-bottom: 4px;
+        }
+
+        .bulochka-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: #fff3d1;
+            text-shadow: 0 0 24px rgba(255, 206, 94, 0.42), 0 3px 8px rgba(0, 0, 0, 0.45);
+            margin-bottom: 18px;
+        }
+
+        .cat-pet-stage {
+            position: relative;
+            width: 176px;
+            height: 176px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin-bottom: 16px;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        .cat-ears-svg {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 156px;
+            height: 62px;
+            pointer-events: none;
+            z-index: 1;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+        }
+
+        .cat-avatar-frame {
+            position: relative;
+            width: 146px;
+            height: 146px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid #e4c37b;
+            background: #f8e9c8;
+            box-shadow:
+                0 12px 30px rgba(0, 0, 0, 0.48),
+                0 0 26px rgba(255, 204, 96, 0.25);
+            z-index: 2;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+
+        .cat-pet-stage:hover .cat-avatar-frame {
+            transform: scale(1.04);
+            box-shadow:
+                0 14px 34px rgba(0, 0, 0, 0.52),
+                0 0 34px rgba(255, 208, 108, 0.42);
+        }
+
+        .cat-pet-stage.purring .cat-avatar-frame {
+            animation: catPurrSquish 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes catPurrSquish {
+            0%   { transform: scale(1); }
+            35%  { transform: scale(1.1, 0.92); }
+            70%  { transform: scale(0.96, 1.05); }
+            100% { transform: scale(1.02); }
+        }
+
+        .cat-avatar-img {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            z-index: 2;
+            display: block;
+        }
+
+        .cat-svg-fallback {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .purr-ring {
+            position: absolute;
+            width: 146px;
+            height: 146px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 214, 120, 0.7);
+            pointer-events: none;
+            opacity: 0;
+            z-index: 1;
+        }
+
+        .cat-pet-stage.purring .purr-ring {
+            animation: purrWave 0.75s ease-out forwards;
+        }
+
+        @keyframes purrWave {
+            0%   { transform: scale(1); opacity: 0.85; }
+            100% { transform: scale(1.42); opacity: 0; }
+        }
+
+        .cat-tap-badge {
+            position: absolute;
+            bottom: 4px;
+            right: 2px;
+            background: #fff5dc;
+            color: #5d3a1a;
+            border: 1.5px solid #d4af37;
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-family: 'Caveat', Georgia, cursive;
+            font-size: 16px;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            z-index: 4;
+            pointer-events: none;
+            animation: gentleBob 1.6s ease-in-out infinite;
+        }
+
+        @keyframes gentleBob {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50%      { transform: translateY(-4px) rotate(2deg); }
+        }
+
+        .cat-speech-box {
+            position: relative;
+            width: 100%;
+            min-height: 112px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(165deg, #fffef9 0%, #fcf4df 60%, #f5e6c4 100%);
+            border: 1.5px solid #d7bb7e;
+            border-radius: 16px;
+            padding: 16px 20px;
+            color: #35291d;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.9);
+            margin-bottom: 16px;
+        }
+
+        .cat-speech-box::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%) rotate(45deg);
+            width: 16px;
+            height: 16px;
+            background: #fffef9;
+            border-left: 1.5px solid #d7bb7e;
+            border-top: 1.5px solid #d7bb7e;
+        }
+
+        .cat-speech-text {
+            font-family: 'Caveat', Georgia, cursive;
+            font-size: 22px;
+            font-weight: 600;
+            line-height: 1.38;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .cat-speech-text.fading {
+            opacity: 0;
+            transform: translateY(4px);
+        }
+
+        .pet-progress-row {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            min-height: 50px;
+            justify-content: center;
+        }
+
+        .pet-dots {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pet-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(235, 198, 114, 0.65);
+            background: transparent;
+            transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .pet-dot.active {
+            background: #ffd36e;
+            border-color: #fff3d1;
+            transform: scale(1.2);
+            box-shadow: 0 0 10px rgba(255, 211, 110, 0.8);
+        }
+
+        .pet-hint-label {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: italic;
+            font-size: 16.5px;
+            color: rgba(247, 232, 198, 0.8);
+        }
+
+        .btn-to-night {
+            display: none;
+            background: linear-gradient(135deg, #f5d27b 0%, #dca847 100%);
+            color: #2f1f10;
+            border: 1.5px solid #fff3cf;
+            padding: 11px 24px;
+            border-radius: 999px;
+            font-family: 'Georgia', serif;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 22px rgba(255, 212, 112, 0.45);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            animation: fadeUpPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .btn-to-night.show {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-to-night:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5), 0 0 32px rgba(255, 218, 128, 0.72);
+        }
+
+        @keyframes fadeUpPop {
+            0%   { opacity: 0; transform: translateY(10px) scale(0.92); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ================= СЦЕНА 4: НОЧНИК НА 14-ЛЕТИЕ ================= */
+        #night-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 220;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 28px 20px 0;
+            background: radial-gradient(circle at 50% 24%, #241c3d 0%, #130f25 56%, #070511 100%);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.1s ease-in-out;
+            overflow: hidden;
+        }
+
+        #night-layer.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .night-stars-bg {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .night-star {
+            position: absolute;
+            border-radius: 50%;
+            background: #fff8df;
+            box-shadow: 0 0 8px rgba(255, 232, 166, 0.7);
+            animation: starTwinkle var(--dur, 4s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+        }
+
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.25; transform: scale(0.8); }
+            50%      { opacity: 0.95; transform: scale(1.2); }
+        }
+
+        .night-moon {
+            position: absolute;
+            top: 32px;
+            right: 8%;
+            width: 74px;
+            height: 74px;
+            pointer-events: none;
+            z-index: 2;
+            filter: drop-shadow(0 0 24px rgba(255, 228, 150, 0.45));
+            opacity: 0.92;
+        }
+
+        .night-content {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            max-width: 640px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-top: 4px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .constellation-svg {
+            width: 190px;
+            height: 122px;
+            margin-bottom: 10px;
+            overflow: visible;
+            flex-shrink: 0;
+        }
+
+        .const-edge {
+            stroke: rgba(255, 224, 145, 0.65);
+            stroke-width: 1.5;
+            stroke-dasharray: 4 3;
+            opacity: 0;
+            transition: opacity 0.9s ease;
+        }
+
+        .const-edge.lit {
+            opacity: 1;
+        }
+
+        .const-star {
+            fill: rgba(255, 240, 195, 0.3);
+            transition: fill 0.8s ease, r 0.8s ease, filter 0.8s ease;
+        }
+
+        .const-star.lit {
+            fill: #ffe494;
+            filter: drop-shadow(0 0 8px #ffd15c);
+        }
+
+        .constellation-svg.complete {
+            filter: drop-shadow(0 0 18px rgba(255, 210, 102, 0.45));
+        }
+
+        .night-messages {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            max-width: 580px;
+            padding: 0 10px;
+        }
+
+        .night-line {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 23px;
+            font-weight: 600;
+            line-height: 1.42;
+            color: #fff3d6;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity 1.05s ease, transform 1.05s ease;
+        }
+
+        .night-line.shown {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .night-line.lead {
+            font-style: italic;
+            font-size: 27px;
+            color: #ffe29e;
+        }
+
+        .night-final-promise {
+            margin-top: 8px;
+            font-family: 'Caveat', Georgia, cursive;
+            font-size: 32px;
+            font-weight: 700;
+            line-height: 1.25;
+            color: #ffdfa0;
+            text-shadow: 0 0 26px rgba(255, 206, 94, 0.65), 0 3px 10px rgba(0, 0, 0, 0.6);
+            opacity: 0;
+            transform: translateY(14px) scale(0.96);
+            transition: opacity 1.15s ease, transform 1.15s ease;
+        }
+
+        .night-final-promise.shown {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .night-actions {
+            margin-top: 20px;
+            min-height: 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-finish-night {
+            background: rgba(255, 232, 175, 0.14);
+            color: #fff2cf;
+            border: 1.5px solid rgba(255, 224, 148, 0.55);
+            padding: 11px 26px;
+            border-radius: 999px;
+            font-family: 'Georgia', serif;
+            font-size: 14.5px;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 0 26px rgba(255, 206, 98, 0.22);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(10px);
+            transition: opacity 0.8s ease, transform 0.8s ease, background 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .btn-finish-night.shown {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .btn-finish-night:hover {
+            background: rgba(255, 232, 175, 0.28);
+            box-shadow: 0 0 36px rgba(255, 212, 110, 0.48);
+        }
+
+        .night-tap-hint {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: italic;
+            font-size: 14px;
+            color: rgba(255, 238, 198, 0.45);
+            transition: opacity 0.5s ease;
+        }
+
+        .night-whisper-final {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.95);
+            text-align: center;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.9s ease, transform 0.9s ease;
+            width: 90%;
+            max-width: 520px;
+        }
+
+        .night-whisper-final.shown {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .night-whisper-final p {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: italic;
+            font-size: 28px;
+            color: #fff2d0;
+            margin-bottom: 10px;
+            text-shadow: 0 0 24px rgba(255, 210, 108, 0.5);
+        }
+
+        .night-whisper-final span {
+            font-family: 'Caveat', Georgia, cursive;
+            font-size: 36px;
+            font-weight: 700;
+            color: #ffe094;
+            text-shadow: 0 0 30px rgba(255, 206, 94, 0.72);
+        }
+
+        .night-silhouette-wrap {
+            position: relative;
+            z-index: 4;
+            width: 100%;
+            max-width: 720px;
+            height: 112px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            pointer-events: none;
+            flex-shrink: 0;
+        }
+
+        .night-cat-silhouette {
+            width: 100%;
+            height: 112px;
+            display: block;
+            overflow: visible;
+        }
+
+        #night-cat-tail {
+            transform-box: fill-box;
+            transform-origin: 14% 84%;
+            animation: tailSway 4.2s ease-in-out infinite;
+        }
+
+        @keyframes tailSway {
+            0%, 100% { transform: rotate(0deg); }
+            50%      { transform: rotate(7deg); }
+        }
+
+        @media (max-width: 600px) {
+            .bulochka-card {
+                padding: 12px;
+                border-radius: 18px;
+            }
+            .bulochka-inner {
+                padding: 18px 14px 16px;
+            }
+            .bulochka-title {
+                font-size: 29px;
+                margin-bottom: 14px;
+            }
+            .cat-pet-stage {
+                width: 148px;
+                height: 148px;
+                margin-bottom: 12px;
+            }
+            .cat-ears-svg {
+                width: 132px;
+                height: 52px;
+                top: -10px;
+            }
+            .cat-avatar-frame, .purr-ring {
+                width: 124px;
+                height: 124px;
+            }
+            .cat-speech-box {
+                min-height: 98px;
+                padding: 14px 14px;
+            }
+            .cat-speech-text {
+                font-size: 19.5px;
+            }
+            .constellation-svg {
+                width: 145px;
+                height: 92px;
+                margin-bottom: 6px;
+            }
+            .night-line {
+                font-size: 18.5px;
+                line-height: 1.35;
+            }
+            .night-line.lead {
+                font-size: 22px;
+            }
+            .night-final-promise {
+                font-size: 26px;
+            }
+            .night-silhouette-wrap, .night-cat-silhouette {
+                height: 86px;
+            }
+            .night-moon {
+                width: 52px;
+                height: 52px;
+                top: 18px;
+                right: 18px;
+            }
+            .keepsake-badge {
+                font-size: 19px;
+                padding: 6px 14px;
+                bottom: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="stage">
+        <!-- Тёплый праздничный фон -->
+        <div class="stage-bg">
+            <div class="bokeh bokeh-1"></div>
+            <div class="bokeh bokeh-2"></div>
+            <div class="bokeh bokeh-3"></div>
+            <div class="bokeh bokeh-4"></div>
+
+            <span class="bg-sparkle" style="top: 9%; left: 14%; font-size: 18px; animation-delay: 0s;">✦</span>
+            <span class="bg-sparkle" style="top: 16%; left: 48%; font-size: 14px; animation-delay: 1.2s;">✧</span>
+            <span class="bg-sparkle" style="top: 10%; right: 16%; font-size: 20px; animation-delay: 2.1s;">✦</span>
+            <span class="bg-sparkle" style="top: 44%; left: 4%; font-size: 15px; animation-delay: 0.7s;">✦</span>
+            <span class="bg-sparkle" style="top: 48%; right: 5%; font-size: 16px; animation-delay: 1.8s;">✧</span>
+            <span class="bg-sparkle" style="bottom: 16%; left: 16%; font-size: 17px; animation-delay: 2.7s;">✧</span>
+            <span class="bg-sparkle" style="bottom: 14%; right: 15%; font-size: 19px; animation-delay: 0.4s;">✦</span>
+        </div>
+
+        <div class="slide-container" id="slide-container">
+            <!-- Слева: Булочка -->
+            <div class="photo-slot">
+                <div class="photo-fallback">
+                    <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+                        <path d="M16 26L12 10L26 18C29.8 17 34.2 17 38 18L52 10L48 26C51 30 52 35 52 40C52 49.9 43 56 32 56C21 56 12 49.9 12 40C12 35 13 30 16 26Z" stroke="#9e8253" stroke-width="2.5" stroke-linejoin="round"/>
+                        <circle cx="25" cy="36" r="2.5" fill="#9e8253"/>
+                        <circle cx="39" cy="36" r="2.5" fill="#9e8253"/>
+                        <path d="M29 42L32 45L35 42" stroke="#9e8253" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Булочка</span>
+                    <small>положи photo1.jpg рядом</small>
+                </div>
+                <img src="photo1.jpg" class="photo" alt="Булочка" onerror="this.style.display='none'">
+            </div>
+
+            <!-- Слой затемнения -->
+            <div id="dim-overlay"></div>
+
+            <!-- Центр: Конверт -->
+            <div class="envelope-wrapper">
+                <div class="prompt-text" id="prompt">жмякай!</div>
+                <div class="envelope-box" id="envelope">
+                    <svg class="envelope-svg" viewBox="0 0 330 220" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <clipPath id="env-clip">
+                                <rect x="1" y="1" width="328" height="218" rx="20" ry="20" />
+                            </clipPath>
+
+                            <linearGradient id="env-body-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#fdf4d7" />
+                                <stop offset="100%" stop-color="#f6e6b4" />
+                            </linearGradient>
+
+                            <linearGradient id="env-inside-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#e4ce92" />
+                                <stop offset="100%" stop-color="#f2e0ae" />
+                            </linearGradient>
+
+                            <linearGradient id="env-flap-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#fff9e6" />
+                                <stop offset="100%" stop-color="#f8e9be" />
+                            </linearGradient>
+
+                            <radialGradient id="seal-grad" cx="38%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#df5348" />
+                                <stop offset="60%" stop-color="#b83228" />
+                                <stop offset="100%" stop-color="#7d1912" />
+                            </radialGradient>
+
+                            <filter id="flap-shadow" x="-15%" y="-15%" width="130%" height="140%">
+                                <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#6e5623" flood-opacity="0.22" />
+                            </filter>
+
+                            <filter id="seal-shadow" x="-25%" y="-25%" width="150%" height="150%">
+                                <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#2b0806" flood-opacity="0.38" />
+                            </filter>
+                        </defs>
+
+                        <g clip-path="url(#env-clip)">
+                            <rect x="0" y="0" width="330" height="220" fill="url(#env-inside-grad)" />
+                            <rect x="26" y="34" width="278" height="160" rx="6" fill="#fffdf7" stroke="#e2cfa2" stroke-width="1" />
+                            <polygon points="0,0 155,112 0,220" fill="#f7e8bc" stroke="#dfc480" stroke-width="1.2" />
+                            <polygon points="330,0 175,112 330,220" fill="#f7e8bc" stroke="#dfc480" stroke-width="1.2" />
+
+                            <path d="M 0,220 L 151,106 Q 165,96 179,106 L 330,220 Z"
+                                  fill="url(#env-body-grad)"
+                                  stroke="#d4af37"
+                                  stroke-width="1.4"
+                                  stroke-linejoin="round" />
+
+                            <g id="top-flap-group">
+                                <path d="M 0,0 L 330,0 L 179,116 Q 165,126 151,116 Z"
+                                      fill="url(#env-flap-grad)"
+                                      stroke="#d4af37"
+                                      stroke-width="1.4"
+                                      stroke-linejoin="round"
+                                      filter="url(#flap-shadow)" />
+                            </g>
+                        </g>
+
+                        <rect x="1" y="1" width="328" height="218" rx="20" ry="20"
+                              fill="none" stroke="#d4af37" stroke-width="2" />
+
+                        <g id="wax-seal-group" filter="url(#seal-shadow)">
+                            <path d="M 165,86
+                                     C 175,85 186,91 190,101
+                                     C 194,111 191,123 182,130
+                                     C 173,137 159,137 150,131
+                                     C 141,125 137,113 141,102
+                                     C 145,91 155,87 165,86 Z"
+                                  fill="url(#seal-grad)"
+                                  stroke="#7a1811"
+                                  stroke-width="1.2" />
+                            <circle cx="165" cy="111" r="18" fill="none" stroke="#f3a69e" stroke-width="1.1" opacity="0.55" />
+                            <path d="M 165,119 C 165,119 156,113 156,107.5 C 156,104.5 158.5,102.5 161,102.5 C 162.8,102.5 164.3,103.5 165,105 C 165.7,103.5 167.2,102.5 169,102.5 C 171.5,102.5 174,104.5 174,107.5 C 174,113 165,119 165,119 Z"
+                                  fill="#f7b7b0" opacity="0.7" />
+
+                            <g id="seal-crack-1" class="seal-crack">
+                                <path d="M 149,95 L 158,104 L 164,110 L 170,119 L 176,127"
+                                      fill="none" stroke="#ffe07d" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
+                                <path d="M 149,95 L 158,104 L 164,110 L 170,119 L 176,127"
+                                      fill="none" stroke="#470906" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                            </g>
+
+                            <g id="seal-crack-2" class="seal-crack">
+                                <path d="M 183,96 L 173,105 L 163,110 L 156,118 L 147,125 M 164,110 L 184,116"
+                                      fill="none" stroke="#ffe89e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
+                                <path d="M 183,96 L 173,105 L 163,110 L 156,118 L 147,125 M 164,110 L 184,116"
+                                      fill="none" stroke="#3c0604" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+                <div class="keepsake-badge" id="keepsake-badge">
+                    <span class="keepsake-heart">♥</span>
+                    <span>до встречи в реальности &lt;3</span>
+                </div>
+            </div>
+
+            <!-- Справа: Саша -->
+            <div class="photo-slot">
+                <div class="photo-fallback">
+                    <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+                        <circle cx="32" cy="23" r="10" stroke="#9e8253" stroke-width="2.5"/>
+                        <path d="M14 52C14 42.6 22 36 32 36C42 36 50 42.6 50 52" stroke="#9e8253" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                    <span>Саша</span>
+                    <small>положи photo2.jpg рядом</small>
+                </div>
+                <img src="photo2.jpg" class="photo" alt="Саша" onerror="this.style.display='none'">
+            </div>
+        </div>
+
+        <div id="text-container">
+            <div id="line1"></div>
+            <div id="line2"></div>
+            <div id="line3"></div>
+        </div>
+    </div>
+
+    <!-- Этап перед письмом: карточка со свечками 1 и 4 на праздничном тортике -->
+    <div id="wish-layer">
+        <div class="wish-card">
+            <div class="wish-inner-border">
+                <div class="wish-title">Загадай желание...</div>
+                <div class="wish-subtitle" id="wish-subtitle">нажми на каждый огонёк, чтобы задуть свечки!</div>
+
+                <div class="cake-stage">
+                    <div class="cake-ambient-glow" id="cake-glow"></div>
+
+                    <div class="candles-row">
+                        <!-- Свеча-цифра 1 -->
+                        <div class="candle-hit candle-1" data-candle="0" style="--flame-x: 52.6%;">
+                            <svg class="candle-smoke" viewBox="0 0 28 54">
+                                <path d="M14 48 C10 38, 19 30, 12 20 C7 13, 16 7, 13 2" fill="none" stroke="rgba(235,230,220,0.75)" stroke-width="2.6" stroke-linecap="round"/>
+                            </svg>
+                            <div class="candle-flame-wrap">
+                                <div class="flame-halo"></div>
+                                <div class="flame-body"></div>
+                            </div>
+                            <svg class="candle-number-svg" viewBox="12 0 38 80">
+                                <defs>
+                                    <linearGradient id="c1-wax" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#fff8e3"/>
+                                        <stop offset="55%" stop-color="#f7e0a3"/>
+                                        <stop offset="100%" stop-color="#dfc072"/>
+                                    </linearGradient>
+                                    <pattern id="c1-stripes" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)">
+                                        <rect width="6" height="12" fill="rgba(205, 148, 52, 0.24)"/>
+                                    </pattern>
+                                </defs>
+                                <rect x="30.7" y="10" width="2.6" height="9" rx="1.2" fill="#2c1d11"/>
+                                <rect x="29" y="69" width="6" height="7" rx="2" fill="#e5c882"/>
+                                <path d="M25,18 L39,18 L39,61 L46,61 L46,70 L16,70 L16,61 L25,61 L25,30 L19,34 L15,27 Z"
+                                      fill="url(#c1-wax)" stroke="#c79a44" stroke-width="1.6" stroke-linejoin="round"/>
+                                <path d="M25,18 L39,18 L39,61 L46,61 L46,70 L16,70 L16,61 L25,61 L25,30 L19,34 L15,27 Z"
+                                      fill="url(#c1-stripes)"/>
+                                <path d="M28,22 L28,57" stroke="rgba(255,255,255,0.68)" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+
+                        <!-- Свеча-цифра 4 -->
+                        <div class="candle-hit candle-4" data-candle="1" style="--flame-x: 63%;">
+                            <svg class="candle-smoke" viewBox="0 0 28 54">
+                                <path d="M14 48 C18 37, 9 29, 15 19 C19 12, 11 6, 14 2" fill="none" stroke="rgba(235,230,220,0.75)" stroke-width="2.6" stroke-linecap="round"/>
+                            </svg>
+                            <div class="candle-flame-wrap">
+                                <div class="flame-halo"></div>
+                                <div class="flame-body"></div>
+                            </div>
+                            <svg class="candle-number-svg" viewBox="10 0 46 80">
+                                <defs>
+                                    <linearGradient id="c4-wax" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#fff3f0"/>
+                                        <stop offset="55%" stop-color="#f7cfc7"/>
+                                        <stop offset="100%" stop-color="#e3a69b"/>
+                                    </linearGradient>
+                                    <pattern id="c4-stripes" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)">
+                                        <rect width="6" height="12" fill="rgba(196, 82, 74, 0.2)"/>
+                                    </pattern>
+                                </defs>
+                                <rect x="37.7" y="10" width="2.6" height="9" rx="1.2" fill="#2c1d11"/>
+                                <rect x="36" y="69" width="6" height="7" rx="2" fill="#e2a89e"/>
+                                <path fill-rule="evenodd"
+                                      d="M33,18 L45,18 L45,48 L52,48 L52,58 L45,58 L45,70 L33,70 L33,58 L13,58 L13,49 Z M33,33 L23,48 L33,48 Z"
+                                      fill="url(#c4-wax)" stroke="#c7756a" stroke-width="1.6" stroke-linejoin="round"/>
+                                <path fill-rule="evenodd"
+                                      d="M33,18 L45,18 L45,48 L52,48 L52,58 L45,58 L45,70 L33,70 L33,58 L13,58 L13,49 Z M33,33 L23,48 L33,48 Z"
+                                      fill="url(#c4-stripes)"/>
+                                <path d="M32,23 L18,46" stroke="rgba(255,255,255,0.68)" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Мини-тортик -->
+                    <svg class="cake-svg" viewBox="0 0 270 145" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="cake-body" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#e8c896"/>
+                                <stop offset="45%" stop-color="#f5dec0"/>
+                                <stop offset="100%" stop-color="#d4ad75"/>
+                            </linearGradient>
+                            <linearGradient id="cake-frosting" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#fffcf5"/>
+                                <stop offset="100%" stop-color="#f7e6c4"/>
+                            </linearGradient>
+                            <linearGradient id="plate-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#b89146"/>
+                                <stop offset="50%" stop-color="#f3d78a"/>
+                                <stop offset="100%" stop-color="#b89146"/>
+                            </linearGradient>
+                        </defs>
+
+                        <path d="M118 118 L152 118 L162 136 L108 136 Z" fill="url(#plate-grad)" />
+                        <ellipse cx="135" cy="137" rx="42" ry="6" fill="#d4af57" />
+                        <ellipse cx="135" cy="116" rx="116" ry="15" fill="url(#plate-grad)" stroke="#ffe8a8" stroke-width="1"/>
+                        <ellipse cx="135" cy="113" rx="108" ry="12" fill="#fff8e8" opacity="0.65"/>
+
+                        <path d="M44 42 L226 42 L226 105 C226 116, 44 116, 44 105 Z" fill="url(#cake-body)" stroke="#c79b5c" stroke-width="1.2"/>
+                        <path d="M44 76 C85 83, 185 83, 226 76 L226 83 C185 90, 85 90, 44 83 Z" fill="#fffaf0" opacity="0.88"/>
+
+                        <path d="M44 42 C44 27, 226 27, 226 42 L226 55 C218 65, 206 58, 202 49 C198 63, 182 70, 174 53 C167 66, 150 62, 144 50 C137 68, 118 68, 112 50 C105 63, 90 61, 84 49 C78 65, 62 67, 56 53 C52 59, 46 60, 44 54 Z"
+                              fill="url(#cake-frosting)" stroke="#e6cfa0" stroke-width="1"/>
+                        <ellipse cx="135" cy="39" rx="91" ry="14" fill="#fffdf7" stroke="#ead5a7" stroke-width="1"/>
+
+                        <circle cx="62" cy="40" r="5" fill="#c93c32"/>
+                        <circle cx="60.5" cy="38.5" r="1.4" fill="#ffb8b0"/>
+                        <circle cx="78" cy="45" r="4.2" fill="#d94e43"/>
+                        <circle cx="192" cy="45" r="4.2" fill="#d94e43"/>
+                        <circle cx="208" cy="40" r="5" fill="#c93c32"/>
+                        <circle cx="206.5" cy="38.5" r="1.4" fill="#ffb8b0"/>
+                    </svg>
+                </div>
+
+                <div class="wish-counter" id="wish-counter">осталось свечек: 2</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Открытое письмо -->
+    <div id="letter-layer">
+        <div class="letter-scene" id="letter-scene">
+            <div class="letter-backing"></div>
+            <div class="washi-tape"></div>
+
+            <div class="letter-paper" id="letter-paper">
+                <div class="foil-sheen" id="foil-sheen"></div>
+
+                <div class="letter-inner-border">
+                    <div class="postage-stamp-wrap">
+                        <div class="postage-stamp">
+                            <div class="postage-stamp-art">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <path d="M12 20.5C12 20.5 4 15.2 4 9.6C4 6.8 6.2 4.8 8.7 4.8C10.2 4.8 11.4 5.6 12 6.8C12.6 5.6 13.8 4.8 15.3 4.8C17.8 4.8 20 6.8 20 9.6C20 15.2 12 20.5 12 20.5Z" fill="#c94a3f"/>
+                                </svg>
+                                <span>100% LOVE</span>
+                            </div>
+                        </div>
+                        <svg class="postmark" viewBox="0 0 80 80">
+                            <circle cx="40" cy="40" r="34" fill="none" stroke="#8c4238" stroke-width="1.5" stroke-dasharray="3 2"/>
+                            <circle cx="40" cy="40" r="24" fill="none" stroke="#8c4238" stroke-width="1"/>
+                            <text x="40" y="38" text-anchor="middle" font-family="Georgia" font-size="7.5" font-weight="bold" fill="#8c4238">С ДНЁМ</text>
+                            <text x="40" y="47" text-anchor="middle" font-family="Georgia" font-size="6.5" fill="#8c4238">РОЖДЕНИЯ</text>
+                        </svg>
+                    </div>
+
+                    <div class="letter-date" contenteditable="true" spellcheck="false">4.12.2012</div>
+                    <div class="letter-greeting" contenteditable="true" spellcheck="false">с днём рождения, моя девочка!🤍</div>
+                    <div class="letter-body" contenteditable="true" spellcheck="false">и вот тебе стукает 14, моя бусинка
+время очень быстро летит, моя дорогая, не так ли?
+я в этот прекрасный для тебя и для меня день хочу сказать ну уж очень много чего:
+любимая моя, в этот день, когда ты появилась на свет, так хочется сказать много словечек про тебя, а особенно пожелать только самого наилучшего, красивого и только для тебя
+мне безумно повезло с тобой, моя хорошая, ты у меня самая прекрасная
+ты мой комочек радости, я никогда тебя и никудашеньки не отпущу
+я тебя поздравляю с 14-летием, моя дорогая, я так счастлив
+я обещаю и клянусь: я буду тебя всегда защищать от плохих людей в округе, всегда буду с тобой нежным-пренежным мальчиком
+я готов ради тебя свернуть горы, готов остановить всё движущееся
+ради тебя я готов на всё и на всех
+я люблю тебя любой и такой, какая ты у меня есть
+я этот подарок готовил очень долго, придумывал необычную идею для такого события — в твоё 14-летие🤍
+в этот прекрасный день я готов посвятить тебе небольшой, маленький про тебя стих:
+
+мне так нравится, манюнь, твоя забота,
+эти сообщения твои в ночи,
+где ты пишешь: «сладких снов, мой котя»,
+и от них так тепло внутри.
+
+я перечитываю все твои слова,
+каждый большой текст, что ты писала.
+знаешь, за всё это время ты
+самым близким мне человеком стала.
+
+пусть я сам пишу тебе под ночь
+длинные «сладких сновидений» вновь,
+но твоё простое «люблю тебя, котён» —
+это для меня и есть любовь.
+
+этот стишочек только для тебя и только посвящён тебе
+и ведь это ещё не всё, моя хорошенькая
+хочу тебе пожелать только самого дорогого в жизни, только самого прекрасного, чтобы денежек побольше было, огромного счастья и, конечно же, чтобы ты у меня не болела, моя бусинка
+ты моя сладость
+ты моя радость
+я тебя очень-преочень сильно, безумно люблю, моя красавица
+я тебя до безумия, очень сильно ценю, моя лапочка
+ты мой кролик
+ещё раз поздравляю тебя с днём рождения, моя дорогая &lt;3</div>
+
+                    <div class="letter-sign-row">
+                        <div class="paw-prints" id="paw-easter-egg" title="Нажми на лапки Булочки">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="#7a5230" style="transform: rotate(-18deg);">
+                                <ellipse cx="12" cy="15.5" rx="4.5" ry="3.8"/>
+                                <circle cx="7" cy="9.5" r="1.7"/>
+                                <circle cx="10.3" cy="7.3" r="1.7"/>
+                                <circle cx="14.1" cy="7.4" r="1.7"/>
+                                <circle cx="17.2" cy="9.8" r="1.7"/>
+                            </svg>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="#7a5230" style="transform: translateY(-4px) rotate(8deg);">
+                                <ellipse cx="12" cy="15.5" rx="4.5" ry="3.8"/>
+                                <circle cx="7" cy="9.5" r="1.7"/>
+                                <circle cx="10.3" cy="7.3" r="1.7"/>
+                                <circle cx="14.1" cy="7.4" r="1.7"/>
+                                <circle cx="17.2" cy="9.8" r="1.7"/>
+                            </svg>
+                        </div>
+
+                        <div class="sign-right">
+                            <div class="letter-sign" contenteditable="true" spellcheck="false">С любовью, твои Саша и Булочка</div>
+                            <svg class="mini-wax-seal" id="seal-easter-egg" viewBox="0 0 44 44" title="Нажми на печать">
+                                <defs>
+                                    <radialGradient id="mini-seal-grad" cx="35%" cy="35%" r="65%">
+                                        <stop offset="0%" stop-color="#e3564b"/>
+                                        <stop offset="65%" stop-color="#b52d24"/>
+                                        <stop offset="100%" stop-color="#76140e"/>
+                                    </radialGradient>
+                                </defs>
+                                <path d="M22 4 C29 3,36 7,39 14 C42 21,39 30,33 36 C27 41,17 41,11 36 C5 30,3 21,6 14 C9 7,15 4,22 4 Z"
+                                      fill="url(#mini-seal-grad)" stroke="#6c130d" stroke-width="1"/>
+                                <circle cx="22" cy="22" r="11.5" fill="none" stroke="#f5aba3" stroke-width="0.9" opacity="0.55"/>
+                                <path d="M22 27.5 C22 27.5 16.5 23.8 16.5 20.2 C16.5 18.3 18 17 19.7 17 C20.8 17 21.6 17.6 22 18.5 C22.4 17.6 23.2 17 24.3 17 C26 17 27.5 18.3 27.5 20.2 C27.5 23.8 22 27.5 22 27.5 Z"
+                                      fill="#f7bab4" opacity="0.82"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="secret-whisper" id="secret-whisper"></div>
+
+                    <div class="tear-divider">
+                        <span class="tear-scissors">✂</span>
+                    </div>
+
+                    <div class="coupon-card" id="coupon-card">
+                        <div class="coupon-reward">
+                            <div class="coupon-eyebrow">Подарочный купон именинницы</div>
+                            <div class="coupon-photo-wrap">
+                                <div class="coupon-photo-fallback">
+                                    <span>сердечко 🤍</span>
+                                    <small>положи photo3.jpg рядом</small>
+                                </div>
+                                <img src="photo3.jpg" class="coupon-photo" alt="Сердечко" onerror="this.style.display='none'">
+                            </div>
+                            <div class="coupon-text" contenteditable="true" spellcheck="false">моё сердечко и любое твоё желание 🤍</div>
+                        </div>
+                        <div class="coupon-stamp">АКТИВИРОВАНО ✓</div>
+                        <canvas id="scratch-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="letter-controls">
+            <button class="btn-close-letter" id="close-letter-btn">свернуть обратно</button>
+            <button class="btn-next-story" id="next-story-btn">🐾 постой, это ещё не всё...</button>
+            <span class="edit-hint">потри купон и нажми на лапки/печать ✨</span>
+        </div>
+    </div>
+
+    <canvas id="magic-canvas"></canvas>
+
+    <!-- ================= СЦЕНА 3: СЕКРЕТ ОТ БУЛОЧКИ ================= -->
+    <div id="bulochka-layer">
+        <div class="bulochka-card">
+            <div class="bulochka-inner">
+                <div class="bulochka-eyebrow">пока Саша отвернулся...</div>
+                <div class="bulochka-title">Тайный разговор с Булочкой</div>
+
+                <div class="cat-pet-stage" id="cat-pet-stage" title="Погладь Булочку">
+                    <div class="purr-ring"></div>
+
+                    <!-- Ушки над портретом Булочки -->
+                    <svg class="cat-ears-svg" viewBox="0 0 160 64" fill="none">
+                        <path d="M16 54 L26 6 L64 34 Z" fill="#e5c178" stroke="#c89a48" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M24 46 L31 16 L54 34 Z" fill="#f3b6ad"/>
+                        <path d="M144 54 L134 6 L96 34 Z" fill="#e5c178" stroke="#c89a48" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M136 46 L129 16 L106 34 Z" fill="#f3b6ad"/>
+                    </svg>
+
+                    <div class="cat-avatar-frame">
+                        <!-- Запасной SVG-котик, если photo1.jpg недоступна -->
+                        <svg class="cat-svg-fallback" viewBox="0 0 140 140">
+                            <rect width="140" height="140" fill="#fcecd0"/>
+                            <circle cx="70" cy="76" r="42" fill="#f2cd8c" stroke="#c7954b" stroke-width="2"/>
+                            <ellipse cx="47" cy="83" rx="7" ry="4" fill="#f29d96" opacity="0.65"/>
+                            <ellipse cx="93" cy="83" rx="7" ry="4" fill="#f29d96" opacity="0.65"/>
+                            <circle cx="54" cy="71" r="5" fill="#2f2114"/>
+                            <circle cx="86" cy="71" r="5" fill="#2f2114"/>
+                            <circle cx="52.5" cy="69.5" r="1.7" fill="#fff"/>
+                            <circle cx="84.5" cy="69.5" r="1.7" fill="#fff"/>
+                            <path d="M66 80 L74 80 L70 84 Z" fill="#df7a72"/>
+                            <path d="M62 87 Q66 91 70 86 Q74 91 78 87" fill="none" stroke="#6c4523" stroke-width="2.2" stroke-linecap="round"/>
+                            <path d="M28 76 L43 79 M28 84 L43 84 M112 76 L97 79 M112 84 L97 84" stroke="#9e7440" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                        <img src="photo1.jpg" class="cat-avatar-img" alt="Булочка" onerror="this.style.display='none'">
+                    </div>
+
+                    <div class="cat-tap-badge" id="cat-tap-badge">погладь 🐾</div>
+                </div>
+
+                <div class="cat-speech-box">
+                    <div class="cat-speech-text" id="cat-speech-text"></div>
+                </div>
+
+                <div class="pet-progress-row">
+                    <div class="pet-dots" id="pet-dots">
+                        <span class="pet-dot"></span>
+                        <span class="pet-dot"></span>
+                        <span class="pet-dot"></span>
+                        <span class="pet-dot"></span>
+                    </div>
+                    <div class="pet-hint-label" id="pet-hint-label">нажми на Булочку (осталось 4 раза)</div>
+                    <button class="btn-to-night" id="to-night-btn">заглянуть в ночное небо ✨</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= СЦЕНА 4: НОЧНИК НА 14-ЛЕТИЕ ================= -->
+    <div id="night-layer">
+        <div class="night-stars-bg" id="night-stars-bg"></div>
+
+        <!-- Полумесяц -->
+        <svg class="night-moon" viewBox="0 0 80 80">
+            <defs>
+                <radialGradient id="moon-grad" cx="35%" cy="35%" r="70%">
+                    <stop offset="0%" stop-color="#fffdf0"/>
+                    <stop offset="100%" stop-color="#f2cd78"/>
+                </radialGradient>
+            </defs>
+            <path d="M48 10 C31 12, 18 26, 18 43 C18 61, 33 74, 51 74 C60 74, 67 70, 72 65 C60 66, 46 57, 45 41 C44 26, 52 15, 62 11 C57 10, 52 10, 48 10 Z" fill="url(#moon-grad)"/>
+        </svg>
+
+        <div class="night-content" id="night-content">
+            <!-- Созвездие-сердце, зажигающееся с каждой строчкой -->
+            <svg class="constellation-svg" id="constellation-svg" viewBox="0 0 240 160">
+                <line class="const-edge" data-step="1" x1="120" y1="54" x2="86" y2="30"/>
+                <line class="const-edge" data-step="1" x1="86" y1="30" x2="48" y2="48"/>
+                <line class="const-edge" data-step="2" x1="48" y1="48" x2="52" y2="86"/>
+                <line class="const-edge" data-step="2" x1="52" y1="86" x2="120" y2="138"/>
+                <line class="const-edge" data-step="3" x1="120" y1="138" x2="188" y2="86"/>
+                <line class="const-edge" data-step="3" x1="188" y1="86" x2="192" y2="48"/>
+                <line class="const-edge" data-step="4" x1="192" y1="48" x2="154" y2="30"/>
+                <line class="const-edge" data-step="4" x1="154" y1="30" x2="120" y2="54"/>
+
+                <circle class="const-star" data-step="1" cx="120" cy="54" r="3.4"/>
+                <circle class="const-star" data-step="1" cx="86" cy="30" r="3.2"/>
+                <circle class="const-star" data-step="1" cx="48" cy="48" r="3.6"/>
+                <circle class="const-star" data-step="2" cx="52" cy="86" r="3.4"/>
+                <circle class="const-star" data-step="2" cx="120" cy="138" r="4"/>
+                <circle class="const-star" data-step="3" cx="188" cy="86" r="3.4"/>
+                <circle class="const-star" data-step="3" cx="192" cy="48" r="3.6"/>
+                <circle class="const-star" data-step="4" cx="154" cy="30" r="3.2"/>
+            </svg>
+
+            <div class="night-messages" id="night-messages">
+                <div class="night-line lead" data-night-line="0"></div>
+                <div class="night-line" data-night-line="1"></div>
+                <div class="night-line" data-night-line="2"></div>
+                <div class="night-line" data-night-line="3"></div>
+                <div class="night-final-promise" id="night-final-promise"></div>
+            </div>
+
+            <div class="night-actions">
+                <button class="btn-finish-night" id="finish-night-btn">✨ забрать тепло и закрыть открытку</button>
+                <div class="night-tap-hint" id="night-tap-hint">строчки появляются сами, или нажми на небо ✨</div>
+            </div>
+        </div>
+
+        <div class="night-whisper-final" id="night-whisper-final">
+            <p>Мы с Булочкой всегда на твоей стороне.</p>
+            <span>До встречи в реальности &lt;3</span>
+        </div>
+
+        <!-- Силуэт Булочки, смотрящего на ночное небо -->
+        <div class="night-silhouette-wrap">
+            <svg class="night-cat-silhouette" viewBox="0 0 720 120" preserveAspectRatio="xMidYMax meet">
+                <defs>
+                    <linearGradient id="ledge-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#19132b"/>
+                        <stop offset="100%" stop-color="#070511"/>
+                    </linearGradient>
+                    <linearGradient id="cat-rim" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="rgba(255, 224, 145, 0.55)"/>
+                        <stop offset="100%" stop-color="rgba(255, 224, 145, 0)"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Спокойный подоконник / крыша под звёздами -->
+                <path d="M0 102 Q360 92 720 102 L720 120 L0 120 Z" fill="url(#ledge-grad)"/>
+                <path d="M0 102 Q360 92 720 102" fill="none" stroke="rgba(255, 224, 150, 0.2)" stroke-width="1.2"/>
+
+                <!-- Хвостик Булочки -->
+                <path id="night-cat-tail"
+                      d="M336 93 C316 93, 304 82, 307 69 C309 61, 317 61, 316 69 C315 76, 323 84, 338 85 Z"
+                      fill="#0d0a18" stroke="rgba(255, 224, 145, 0.28)" stroke-width="0.9"/>
+
+                <!-- Сидячий силуэт Булочки -->
+                <path d="M336 98
+                         C334 80, 342 63, 349 52
+                         C345 45, 345 34, 349 27
+                         L353 16 L361 25
+                         C365 24, 369 24, 373 25
+                         L381 16 L385 27
+                         C389 34, 389 45, 384 52
+                         C390 64, 394 82, 391 98 Z"
+                      fill="#0d0a18"/>
+
+                <!-- Мягкий лунный блик по контуру ушек и спинки -->
+                <path d="M349 27 L353 16 L361 25 C365 24, 369 24, 373 25 L381 16 L385 27"
+                      fill="none" stroke="url(#cat-rim)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+    </div>
+
+<audio id="bg-music" src="music.mp3" preload="auto" loop></audio>
+
+    <script>
+        const stage = document.getElementById('stage');
+        const slideContainer = document.getElementById('slide-container');
+        const envelope = document.getElementById('envelope');
+        const prompt = document.getElementById('prompt');
+        const dimOverlay = document.getElementById('dim-overlay');
+        const textContainer = document.getElementById('text-container');
+
+        const wishLayer = document.getElementById('wish-layer');
+        const wishSubtitle = document.getElementById('wish-subtitle');
+        const wishCounter = document.getElementById('wish-counter');
+        const cakeGlow = document.getElementById('cake-glow');
+        const candles = Array.from(document.querySelectorAll('.candle-hit'));
+        const bgMusic = document.getElementById('bg-music');
+        let musicStarted = false;
+
+        function startBgMusic() {
+            if (!bgMusic || musicStarted) return;
+            musicStarted = true;
+            try {
+                bgMusic.volume = 0.05;
+            } catch (e) {}
+
+            const playPromise = bgMusic.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(() => {
+                    musicStarted = false;
+                });
+            }
+
+            let vol = 0.05;
+            const fadeTimer = setInterval(() => {
+                vol = Math.min(0.65, vol + 0.04);
+                try {
+                    bgMusic.volume = vol;
+                } catch (e) {}
+                if (vol >= 0.65) clearInterval(fadeTimer);
+            }, 90);
+        }
+
+        const letterLayer = document.getElementById('letter-layer');
+        const letterScene = document.getElementById('letter-scene');
+        const letterPaper = document.getElementById('letter-paper');
+        const foilSheen = document.getElementById('foil-sheen');
+        const closeLetterBtn = document.getElementById('close-letter-btn');
+
+        const pawEgg = document.getElementById('paw-easter-egg');
+        const sealEgg = document.getElementById('seal-easter-egg');
+        const secretWhisper = document.getElementById('secret-whisper');
+
+        const couponCard = document.getElementById('coupon-card');
+        const scratchCanvas = document.getElementById('scratch-canvas');
+        const magicCanvas = document.getElementById('magic-canvas');
+
+        const line1 = document.getElementById('line1');
+        const line2 = document.getElementById('line2');
+        const line3 = document.getElementById('line3');
+
+        const fullText = [
+            "Дорогая именинница,",
+            "от нас с булочкой тебе есть небольшой подарочек",
+            "открой пожалуйста! мы старались!!!"
+        ];
+
+        let state = "fade_in";
+        let sealHits = 0;
+        let candlesLeft = candles.length;
+
+        setTimeout(() => {
+            document.body.style.backgroundColor = "#f4dfc9";
+            stage.style.opacity = "1";
+
+            setTimeout(() => {
+                slideContainer.classList.add('visible');
+                setTimeout(typeText, 800);
+            }, 500);
+        }, 100);
+
+        function typeText() {
+            let lineIdx = 0;
+            let charIdx = 0;
+            const lines = [line1, line2, line3];
+
+            function type() {
+                if (lineIdx < fullText.length) {
+                    if (charIdx < fullText[lineIdx].length) {
+                        lines[lineIdx].textContent += fullText[lineIdx][charIdx];
+                        charIdx++;
+                        setTimeout(type, 35);
+                    } else {
+                        lineIdx++;
+                        charIdx = 0;
+                        setTimeout(type, 250);
+                    }
+                } else {
+                    setTimeout(focusEnvelope, 500);
+                }
+            }
+            type();
+        }
+
+        function focusEnvelope() {
+            state = "focus";
+            slideContainer.classList.add('focused');
+            prompt.style.display = "block";
+
+            setTimeout(() => {
+                dimOverlay.style.opacity = "0.68";
+            }, 100);
+        }
+
+        /* ================= ИНТРИГА 1: ТРЕСКАЮЩАЯСЯ ПЕЧАТЬ (3 КЛИКА) ================= */
+        envelope.addEventListener('click', onEnvelopeClick);
+
+        function triggerEnvelopeShake(cls) {
+            envelope.classList.remove('shake-1', 'shake-2');
+            void envelope.offsetWidth;
+            envelope.classList.add(cls);
+        }
+
+        function enterFullscreen() {
+            const el = document.documentElement;
+            if (document.fullscreenElement) return;
+            const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+            if (req) {
+                try {
+                    const p = req.call(el);
+                    if (p && typeof p.catch === 'function') p.catch(() => {});
+                } catch (e) {}
+            }
+        }
+
+        function onEnvelopeClick() {
+            if (state !== "focus") return;
+            if (sealHits === 0) enterFullscreen();
+
+            sealHits++;
+            const envRect = envelope.getBoundingClientRect();
+            const sealX = envRect.left + envRect.width * 0.5;
+            const sealY = envRect.top + envRect.height * 0.5;
+
+            if (sealHits === 1) {
+                envelope.classList.add('crack-1');
+                triggerEnvelopeShake('shake-1');
+                prompt.classList.add('hint-mode');
+                prompt.textContent = "ого, крепко! жми ещё!";
+                burstParticles(sealX, sealY, 14, 'gold');
+                return;
+            }
+
+            if (sealHits === 2) {
+                envelope.classList.add('crack-2');
+                triggerEnvelopeShake('shake-2');
+                prompt.textContent = "почти!! ещё разочек!";
+                burstParticles(sealX, sealY, 22, 'mix');
+                return;
+            }
+
+            state = "opening";
+            prompt.style.display = "none";
+            textContainer.style.opacity = "0";
+            envelope.classList.remove('shake-1', 'shake-2', 'crack-1', 'crack-2');
+            envelope.classList.add('opening');
+
+            burstParticles(sealX, sealY, 38, 'mix');
+            dimOverlay.style.opacity = "0.88";
+
+            setTimeout(() => {
+                openWishRitual();
+            }, 700);
+        }
+
+        /* ================= ИНТРИГА 2: ЗАДУВАНИЕ СВЕЧЕК 1 и 4 ================= */
+        function openWishRitual() {
+            state = "candles";
+            resetCandles();
+            envelope.classList.add('behind-wish');
+            wishLayer.classList.remove('done');
+            wishLayer.classList.add('visible');
+        }
+
+        function resetCandles() {
+            candlesLeft = candles.length;
+            candles.forEach(c => c.classList.remove('blown'));
+            wishSubtitle.textContent = "нажми на каждый огонёк, чтобы задуть свечки!";
+            wishCounter.textContent = `осталось свечек: ${candlesLeft}`;
+            wishCounter.style.opacity = "1";
+            cakeGlow.style.opacity = "1";
+        }
+
+        candles.forEach(candle => {
+            candle.addEventListener('click', () => {
+                if (state !== "candles" || candle.classList.contains('blown')) return;
+
+                candle.classList.add('blown');
+                candlesLeft--;
+
+                const flameRect = candle.querySelector('.candle-flame-wrap').getBoundingClientRect();
+                burstParticles(flameRect.left + flameRect.width / 2, flameRect.top + flameRect.height / 2, 14, 'gold');
+
+                cakeGlow.style.opacity = (candlesLeft / candles.length).toFixed(2);
+
+                if (candlesLeft > 0) {
+                    wishCounter.textContent = `осталось свечек: ${candlesLeft}`;
+                } else {
+                    state = "wish_granted";
+                    startBgMusic();
+                    wishCounter.style.opacity = "0";
+                    wishSubtitle.textContent = "Желание принято во Вселенную ✨";
+
+                    const stageRect = cakeGlow.getBoundingClientRect();
+                    setTimeout(() => {
+                        burstParticles(
+                            stageRect.left + stageRect.width / 2,
+                            stageRect.top + stageRect.height / 2,
+                            44,
+                            'mix'
+                        );
+                    }, 220);
+
+                    setTimeout(() => {
+                        wishLayer.classList.remove('visible');
+                        wishLayer.classList.add('done');
+
+                        setTimeout(() => {
+                            openLetter();
+                        }, 360);
+                    }, 1250);
+                }
+            });
+        });
+
+        /* ================= ОТКРЫТИЕ И ЗАКРЫТИЕ ПИСЬМА ================= */
+        function openLetter() {
+            letterLayer.classList.add('visible');
+            state = "opened";
+            showFireflies = true;
+            ensureMagicLoop();
+            initScratchCard();
+            setTimeout(() => {
+                burstParticles(window.innerWidth / 2, window.innerHeight / 2, 26, 'gold');
+            }, 240);
+        }
+
+        closeLetterBtn.addEventListener('click', () => {
+            if (state !== "opened") return;
+            state = "closing";
+
+            showFireflies = false;
+            letterLayer.classList.remove('visible');
+            letterScene.classList.remove('tilting');
+            letterScene.style.setProperty('--rx', '0deg');
+            letterScene.style.setProperty('--ry', '0deg');
+
+            setTimeout(() => {
+                envelope.classList.remove('opening', 'behind-wish', 'crack-1', 'crack-2', 'shake-1', 'shake-2');
+                sealHits = 0;
+                prompt.classList.remove('hint-mode');
+                prompt.textContent = "жмякай!";
+                prompt.style.display = "block";
+                dimOverlay.style.opacity = "0.68";
+                textContainer.style.opacity = "1";
+                state = "focus";
+            }, 450);
+        });
+
+        /* ================= 3D ПАРАЛЛАКС И ЗОЛОТОЙ БЛИК ================= */
+        let isEditing = false;
+        let isScratching = false;
+
+        letterPaper.addEventListener('focusin', (e) => {
+            if (e.target.isContentEditable) {
+                isEditing = true;
+                letterScene.classList.remove('tilting');
+                letterScene.style.setProperty('--rx', '0deg');
+                letterScene.style.setProperty('--ry', '0deg');
+            }
+        });
+
+        letterPaper.addEventListener('focusout', () => {
+            isEditing = false;
+        });
+
+        letterLayer.addEventListener('mousemove', (e) => {
+            if (state !== "opened") return;
+
+            const paperRect = letterPaper.getBoundingClientRect();
+            const px = ((e.clientX - paperRect.left) / paperRect.width) * 100;
+            const py = ((e.clientY - paperRect.top) / paperRect.height) * 100;
+            foilSheen.style.setProperty('--mx', `${px}%`);
+            foilSheen.style.setProperty('--my', `${py}%`);
+
+            if (isEditing || isScratching) return;
+
+            const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+            const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+            letterScene.classList.add('tilting');
+            letterScene.style.setProperty('--rx', `${(-ny * 2.8).toFixed(2)}deg`);
+            letterScene.style.setProperty('--ry', `${(nx * 2.8).toFixed(2)}deg`);
+        });
+
+        letterLayer.addEventListener('mouseleave', () => {
+            letterScene.classList.remove('tilting');
+            letterScene.style.setProperty('--rx', '0deg');
+            letterScene.style.setProperty('--ry', '0deg');
+        });
+
+        /* ================= ПАСХАЛКИ (ЛАПКИ И ПЕЧАТЬ) ================= */
+        let whisperTimer = null;
+        const pawMessages = [
+            "Мур-мяу! Булочка желает много вкусняшек 🐾",
+            "Лапка одобрения от Булочки поставлена! ✨",
+            "Мррр... и погладить за ушком не забудь 💕"
+        ];
+        let pawClickCount = 0;
+
+        function showWhisper(text) {
+            secretWhisper.textContent = text;
+            secretWhisper.classList.add('show');
+            clearTimeout(whisperTimer);
+            whisperTimer = setTimeout(() => {
+                secretWhisper.classList.remove('show');
+            }, 2400);
+        }
+
+        pawEgg.addEventListener('click', () => {
+            const rect = pawEgg.getBoundingClientRect();
+            burstParticles(rect.left + rect.width / 2, rect.top, 14, 'hearts');
+            showWhisper(pawMessages[pawClickCount % pawMessages.length]);
+            pawClickCount++;
+        });
+
+        sealEgg.addEventListener('click', () => {
+            const rect = sealEgg.getBoundingClientRect();
+            burstParticles(rect.left + rect.width / 2, rect.top, 18, 'hearts');
+            showWhisper("P.S. Ты — лучшее, что случалось с нами ❤️");
+        });
+
+/* ================= СКРЕТЧ-КУПОН ================= */
+        let couponInitialized = false;
+        let couponRevealed = false;
+        let scratchMoves = 0;
+
+        function initScratchCard() {
+            if (couponRevealed || couponInitialized) return;
+            const width = couponCard.clientWidth;
+            const height = couponCard.clientHeight;
+            if (!width || !height) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            scratchCanvas.width = Math.round(width * dpr);
+            scratchCanvas.height = Math.round(height * dpr);
+
+            const ctx = scratchCanvas.getContext('2d', { willReadFrequently: true });
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const grad = ctx.createLinearGradient(0, 0, width, height);
+            grad.addColorStop(0, '#e5c16c');
+            grad.addColorStop(0.35, '#f6de97');
+            grad.addColorStop(0.65, '#d5a84e');
+            grad.addColorStop(1, '#f0d283');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+            ctx.lineWidth = 8;
+            for (let x = -40; x < width + 40; x += 26) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x + 36, height);
+                ctx.stroke();
+            }
+
+            for (let i = 0; i < 65; i++) {
+                ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.45)' : 'rgba(165,120,35,0.2)';
+                ctx.beginPath();
+                ctx.arc(Math.random() * width, Math.random() * height, Math.random() * 1.6 + 0.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.fillStyle = '#5e4214';
+            ctx.font = 'bold 15px Georgia, serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('✨ потри здесь, чтобы открыть купон ✨', width / 2, height / 2);
+
+            couponInitialized = true;
+        }
+
+        function scratchAt(clientX, clientY) {
+            if (couponRevealed) return;
+            const rect = scratchCanvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const scaleX = scratchCanvas.width / rect.width;
+            const scaleY = scratchCanvas.height / rect.height;
+            const x = (clientX - rect.left) * scaleX;
+            const y = (clientY - rect.top) * scaleY;
+
+            const ctx = scratchCanvas.getContext('2d', { willReadFrequently: true });
+            ctx.save();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(x, y, 20 * ((scaleX + scaleY) * 0.5), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            scratchMoves++;
+            if (scratchMoves % 6 === 0) {
+                checkScratchProgress(ctx);
+            }
+        }
+
+        function checkScratchProgress(ctx) {
+            const { width, height } = scratchCanvas;
+            const data = ctx.getImageData(0, 0, width, height).data;
+            let cleared = 0;
+            let total = 0;
+            for (let i = 3; i < data.length; i += 24) {
+                total++;
+                if (data[i] < 128) cleared++;
+            }
+            if (total > 0 && cleared / total > 0.4) {
+                revealCoupon();
+            }
+        }
+
+        function revealCoupon() {
+            if (couponRevealed) return;
+            couponRevealed = true;
+            isScratching = false;
+            scratchCanvas.classList.add('done');
+            couponCard.classList.add('revealed');
+
+            const rect = couponCard.getBoundingClientRect();
+            burstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 42, 'mix');
+        }
+
+        scratchCanvas.addEventListener('pointerdown', (e) => {
+            if (couponRevealed) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            if (scratchMoves === 0 && (
+                scratchCanvas.width !== Math.round(couponCard.clientWidth * dpr) ||
+                scratchCanvas.height !== Math.round(couponCard.clientHeight * dpr)
+            )) {
+                couponInitialized = false;
+                initScratchCard();
+            }
+            isScratching = true;
+            letterScene.classList.remove('tilting');
+            letterScene.style.setProperty('--rx', '0deg');
+            letterScene.style.setProperty('--ry', '0deg');
+            scratchCanvas.setPointerCapture(e.pointerId);
+            scratchAt(e.clientX, e.clientY);
+        });
+
+        scratchCanvas.addEventListener('pointermove', (e) => {
+            if (!isScratching || couponRevealed) return;
+            scratchAt(e.clientX, e.clientY);
+        });
+
+        scratchCanvas.addEventListener('pointerup', () => {
+            isScratching = false;
+        });
+
+        scratchCanvas.addEventListener('pointercancel', () => {
+            isScratching = false;
+        });
+        /* ================= СВЕТЛЯЧКИ, ИСКРЫ И САЛЮТ НА CANVAS ================= */
+        const mCtx = magicCanvas.getContext('2d');
+        let magicRaf = null;
+        let showFireflies = false;
+        let fireflies = [];
+        let bursts = [];
+
+        function resizeMagicCanvas() {
+            magicCanvas.width = window.innerWidth;
+            magicCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeMagicCanvas);
+        resizeMagicCanvas();
+
+        function createFireflies() {
+            fireflies = [];
+            for (let i = 0; i < 28; i++) {
+                fireflies.push({
+                    x: Math.random() * magicCanvas.width,
+                    y: Math.random() * magicCanvas.height,
+                    r: Math.random() * 2.2 + 1,
+                    vx: (Math.random() - 0.5) * 0.35,
+                    vy: -Math.random() * 0.35 - 0.1,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function burstParticles(x, y, count, mode) {
+            const colors = ['#ffd86b', '#ff8b7b', '#fff2b8', '#e85d52', '#f7b955'];
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 4.8 + 1.8;
+                const isHeart = mode === 'hearts' || (mode === 'mix' && i % 3 === 0);
+                bursts.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2.2,
+                    gravity: 0.08,
+                    size: isHeart ? Math.random() * 6 + 6 : Math.random() * 4 + 2.5,
+                    color: isHeart ? (i % 2 === 0 ? '#e35348' : '#ff8c82') : colors[i % colors.length],
+                    alpha: 1,
+                    decay: Math.random() * 0.012 + 0.012,
+                    rot: Math.random() * Math.PI * 2,
+                    vrot: (Math.random() - 0.5) * 0.15,
+                    isHeart
+                });
+            }
+            ensureMagicLoop();
+        }
+
+        function drawHeart(ctx, x, y, size, rot, color, alpha) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rot);
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            const s = size * 0.5;
+            ctx.moveTo(0, s * 0.6);
+            ctx.bezierCurveTo(-s * 1.2, -s * 0.4, -s * 0.6, -s * 1.4, 0, -s * 0.5);
+            ctx.bezierCurveTo(s * 0.6, -s * 1.4, s * 1.2, -s * 0.4, 0, s * 0.6);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function renderMagic() {
+            mCtx.clearRect(0, 0, magicCanvas.width, magicCanvas.height);
+
+            if (showFireflies) {
+                if (!fireflies.length) createFireflies();
+                for (const f of fireflies) {
+                    f.x += f.vx;
+                    f.y += f.vy;
+                    f.phase += 0.03;
+                    if (f.y < -10) f.y = magicCanvas.height + 10;
+                    if (f.x < -10) f.x = magicCanvas.width + 10;
+                    if (f.x > magicCanvas.width + 10) f.x = -10;
+
+                    const a = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(f.phase));
+                    mCtx.save();
+                    mCtx.globalAlpha = a;
+                    mCtx.fillStyle = '#ffe596';
+                    mCtx.shadowColor = '#ffd058';
+                    mCtx.shadowBlur = 10;
+                    mCtx.beginPath();
+                    mCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    mCtx.fill();
+                    mCtx.restore();
+                }
+            }
+
+            for (let i = bursts.length - 1; i >= 0; i--) {
+                const p = bursts[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.rot += p.vrot;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    bursts.splice(i, 1);
+                    continue;
+                }
+
+                if (p.isHeart) {
+                    drawHeart(mCtx, p.x, p.y, p.size, p.rot, p.color, p.alpha);
+                } else {
+                    mCtx.save();
+                    mCtx.translate(p.x, p.y);
+                    mCtx.rotate(p.rot);
+                    mCtx.globalAlpha = p.alpha;
+                    mCtx.fillStyle = p.color;
+                    mCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                    mCtx.restore();
+                }
+            }
+
+            if (showFireflies || bursts.length > 0) {
+                magicRaf = requestAnimationFrame(renderMagic);
+            } else {
+                magicRaf = null;
+                mCtx.clearRect(0, 0, magicCanvas.width, magicCanvas.height);
+            }
+        }
+
+        function ensureMagicLoop() {
+            if (magicRaf) return;
+            resizeMagicCanvas();
+            magicRaf = requestAnimationFrame(renderMagic);
+        }
+
+        /* ================= ПРОДОЛЖЕНИЕ: СЦЕНА 3 И СЦЕНА 4 ================= */
+        // Любые фразы здесь можно свободно подправить под себя
+        const CONTINUATION_TEXTS = {
+            catIntro: "Мяу! Не уходи так быстро... Погладь меня по макушке — пока Саша отвернулся, я расскажу тебе пару наших общих секретов.",
+            catSecrets: [
+                "Знаешь, почему рядом с тобой даже коту всегда так спокойно? Потому что от тебя становится тепло всем вокруг. И Саша это чувствует сильнее всех.",
+                "Я же всё вижу: с какой нежностью он улыбается, когда думает о тебе, и как сильно переживает, чтобы у тебя всегда светились глаза.",
+                "Если вдруг однажды тебе станет грустно или покажется, что ты не справляешься — просто вспомни: для нас двоих ты уже самая родная, красивая и настоящая.",
+                "Ой, кажется, Саша уже рядом... Он оставил для тебя ещё одно тихое пожелание под звёздами на твоё 14-летие. Заглянем?"
+            ],
+            nightLines: [
+                "и вот тебе 14, любименькая",
+                "и пусть тебе этот новый год в твоей жизни удастся только самым наилучшим, моя красавица. пожалуйста, не унывай никогда, моя радость, особенно никогда не плачь, моя любименькая. для тебя я, твой сашенька, всегда встану на твою сторону и поддержу тебя в любой момент.",
+                "а если тебе станет сильно трудно, я всегда готов тебе помочь всем тем, что у меня есть. я готов приложить все свои силы для того, чтобы справиться с задачами.",
+                "я безумно тебе благодарен, спасибочки огромное, что ты есть у меня в жизни, спасибо тебе за всё, моя любименькая🤍"
+            ],
+            nightFinalPromise: "С днём рождения, любимая. До встречи в реальности <3"
+        };
+
+        const nextStoryBtn = document.getElementById('next-story-btn');
+        const keepsakeBadge = document.getElementById('keepsake-badge');
+
+        const bulochkaLayer = document.getElementById('bulochka-layer');
+        const catPetStage = document.getElementById('cat-pet-stage');
+        const catTapBadge = document.getElementById('cat-tap-badge');
+        const catSpeechText = document.getElementById('cat-speech-text');
+        const petDots = Array.from(document.querySelectorAll('#pet-dots .pet-dot'));
+        const petHintLabel = document.getElementById('pet-hint-label');
+        const toNightBtn = document.getElementById('to-night-btn');
+
+        const nightLayer = document.getElementById('night-layer');
+        const nightStarsBg = document.getElementById('night-stars-bg');
+        const constellationSvg = document.getElementById('constellation-svg');
+        const nightContent = document.getElementById('night-content');
+        const nightLineEls = Array.from(document.querySelectorAll('[data-night-line]'));
+        const nightFinalPromiseEl = document.getElementById('night-final-promise');
+        const finishNightBtn = document.getElementById('finish-night-btn');
+        const nightTapHint = document.getElementById('night-tap-hint');
+        const nightWhisperFinal = document.getElementById('night-whisper-final');
+
+        let petCount = 0;
+        let petLocked = false;
+        let nightStep = 0;
+        let nightAutoTimer = null;
+        let nightStarsCreated = false;
+
+        // Подсветка кнопки продолжения, как только купон стёрт
+        const couponObserver = new MutationObserver(() => {
+            if (couponCard.classList.contains('revealed')) {
+                nextStoryBtn.classList.add('highlighted');
+            }
+        });
+        couponObserver.observe(couponCard, { attributes: true, attributeFilter: ['class'] });
+
+        // Скрываем памятную ленту, если открытку решат переоткрыть заново
+        envelope.addEventListener('click', () => {
+            if (sealHits >= 3) {
+                keepsakeBadge.classList.remove('visible');
+            }
+        });
+
+        /* ---------- Логика Сцены 3: Булочка ---------- */
+        function resetBulochkaScene() {
+            petCount = 0;
+            petLocked = false;
+            catSpeechText.textContent = CONTINUATION_TEXTS.catIntro;
+            catSpeechText.classList.remove('fading');
+            petDots.forEach(dot => dot.classList.remove('active'));
+            petHintLabel.style.display = 'block';
+            petHintLabel.textContent = 'нажми на Булочку (осталось 4 раза)';
+            catTapBadge.style.display = 'block';
+            catTapBadge.textContent = 'погладь 🐾';
+            toNightBtn.classList.remove('show');
+        }
+
+        nextStoryBtn.addEventListener('click', () => {
+            if (state !== "opened") return;
+            state = "bulochka";
+
+            letterLayer.classList.remove('visible');
+            letterScene.classList.remove('tilting');
+            letterScene.style.setProperty('--rx', '0deg');
+            letterScene.style.setProperty('--ry', '0deg');
+
+            resetBulochkaScene();
+
+            setTimeout(() => {
+                bulochkaLayer.classList.remove('done');
+                bulochkaLayer.classList.add('visible');
+                const rect = catPetStage.getBoundingClientRect();
+                burstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 18, 'gold');
+            }, 420);
+        });
+
+        catPetStage.addEventListener('click', () => {
+            if (state !== "bulochka" || petLocked || petCount >= CONTINUATION_TEXTS.catSecrets.length) return;
+
+            petLocked = true;
+            catPetStage.classList.remove('purring');
+            void catPetStage.offsetWidth;
+            catPetStage.classList.add('purring');
+
+            const rect = catPetStage.getBoundingClientRect();
+            burstParticles(rect.left + rect.width / 2, rect.top + rect.height * 0.45, 16, 'hearts');
+
+            const idx = petCount;
+            petCount++;
+            if (petDots[idx]) petDots[idx].classList.add('active');
+
+            catSpeechText.classList.add('fading');
+            setTimeout(() => {
+                catSpeechText.textContent = CONTINUATION_TEXTS.catSecrets[idx];
+                catSpeechText.classList.remove('fading');
+                petLocked = false;
+            }, 220);
+
+            const remaining = CONTINUATION_TEXTS.catSecrets.length - petCount;
+            if (remaining > 0) {
+                const word = remaining === 1 ? 'раз' : 'раза';
+                petHintLabel.textContent = `нажми на Булочку (осталось ${remaining} ${word})`;
+                catTapBadge.textContent = 'мурр~ ♥';
+            } else {
+                petHintLabel.style.display = 'none';
+                catTapBadge.style.display = 'none';
+                setTimeout(() => {
+                    toNightBtn.classList.add('show');
+                }, 420);
+            }
+        });
+
+        /* ---------- Логика Сцены 4: Ночник на 14-летие ---------- */
+        function createNightStars() {
+            if (nightStarsCreated) return;
+            nightStarsCreated = true;
+
+            for (let i = 0; i < 46; i++) {
+                const star = document.createElement('span');
+                star.className = 'night-star';
+                const size = (Math.random() * 2.2 + 1).toFixed(1);
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${(Math.random() * 98).toFixed(1)}%`;
+                star.style.top = `${(Math.random() * 82).toFixed(1)}%`;
+                star.style.setProperty('--dur', `${(Math.random() * 3.5 + 2.5).toFixed(1)}s`);
+                star.style.setProperty('--delay', `${(-Math.random() * 4).toFixed(1)}s`);
+                nightStarsBg.appendChild(star);
+            }
+        }
+
+        function resetNightScene() {
+            clearTimeout(nightAutoTimer);
+            nightStep = 0;
+
+            nightContent.style.opacity = '1';
+            nightContent.style.transition = '';
+            nightWhisperFinal.classList.remove('shown');
+            constellationSvg.classList.remove('complete');
+            constellationSvg.querySelectorAll('.const-edge, .const-star').forEach(el => el.classList.remove('lit'));
+
+            nightLineEls.forEach((el, i) => {
+                el.textContent = CONTINUATION_TEXTS.nightLines[i] || '';
+                el.classList.remove('shown');
+            });
+            nightFinalPromiseEl.textContent = CONTINUATION_TEXTS.nightFinalPromise;
+            nightFinalPromiseEl.classList.remove('shown');
+
+            finishNightBtn.classList.remove('shown');
+            nightTapHint.style.opacity = '1';
+        }
+
+        function lightConstellationStep(step) {
+            constellationSvg.querySelectorAll(`[data-step="${step}"]`).forEach(el => el.classList.add('lit'));
+            if (step >= 4) {
+                constellationSvg.classList.add('complete');
+            }
+        }
+
+        function advanceNightScene() {
+            if (state !== "night") return;
+            clearTimeout(nightAutoTimer);
+
+            if (nightStep < nightLineEls.length) {
+                nightLineEls[nightStep].classList.add('shown');
+                lightConstellationStep(nightStep + 1);
+                nightStep++;
+                nightAutoTimer = setTimeout(advanceNightScene, 2700);
+            } else if (nightStep === nightLineEls.length) {
+                nightFinalPromiseEl.classList.add('shown');
+                nightStep++;
+                burstParticles(window.innerWidth / 2, window.innerHeight * 0.24, 24, 'gold');
+                nightAutoTimer = setTimeout(advanceNightScene, 1500);
+            } else if (nightStep === nightLineEls.length + 1) {
+                nightTapHint.style.opacity = '0';
+                finishNightBtn.classList.add('shown');
+                nightStep++;
+            }
+        }
+
+        toNightBtn.addEventListener('click', () => {
+            if (state !== "bulochka") return;
+            state = "night";
+
+            createNightStars();
+            resetNightScene();
+
+            bulochkaLayer.classList.remove('visible');
+            bulochkaLayer.classList.add('done');
+
+            setTimeout(() => {
+                nightLayer.classList.add('visible');
+                showFireflies = true;
+                ensureMagicLoop();
+
+                nightAutoTimer = setTimeout(advanceNightScene, 700);
+            }, 420);
+        });
+
+        nightLayer.addEventListener('click', (e) => {
+            if (state !== "night") return;
+            if (e.target === finishNightBtn || finishNightBtn.contains(e.target)) return;
+            if (nightStep <= nightLineEls.length + 1) {
+                advanceNightScene();
+            }
+        });
+
+        finishNightBtn.addEventListener('click', () => {
+            if (state !== "night") return;
+            state = "night_closing";
+            clearTimeout(nightAutoTimer);
+
+            const cx = window.innerWidth / 2;
+            const cy = window.innerHeight * 0.45;
+            burstParticles(cx, cy, 48, 'mix');
+            setTimeout(() => burstParticles(cx - 110, cy + 80, 22, 'gold'), 220);
+            setTimeout(() => burstParticles(cx + 110, cy + 80, 22, 'hearts'), 360);
+
+            nightContent.style.transition = 'opacity 0.7s ease';
+            nightContent.style.opacity = '0';
+
+            setTimeout(() => {
+                nightWhisperFinal.classList.add('shown');
+            }, 420);
+
+            setTimeout(() => {
+                showFireflies = false;
+                nightLayer.classList.remove('visible');
+
+                // Возвращаем конверт в закрытом виде с тёплым памятным сердечком
+                envelope.classList.remove('opening', 'behind-wish', 'crack-1', 'crack-2', 'shake-1', 'shake-2');
+                sealHits = 0;
+                prompt.classList.remove('hint-mode');
+                prompt.textContent = "открыть ещё раз ✨";
+                prompt.style.display = "block";
+                dimOverlay.style.opacity = "0.55";
+                textContainer.style.opacity = "1";
+                keepsakeBadge.classList.add('visible');
+
+                setTimeout(() => {
+                    nightWhisperFinal.classList.remove('shown');
+                    state = "focus";
+                }, 900);
+            }, 2500);
+        });
+    </script>
+</body>
+</html>
